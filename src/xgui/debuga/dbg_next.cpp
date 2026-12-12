@@ -184,7 +184,7 @@ void xNxPicView::leaveEvent(QEvent*) {
 xNxRegsPage::xNxRegsPage(QWidget* p):xEvoPage(HW_ZXNEXT, p) {
 	QVBoxLayout* lay = new QVBoxLayout(this);
 	lay->setContentsMargins(0, 0, 0, 0);
-	cbRaw = new QCheckBox("All 256, as a read gives them");
+	cbRaw = new QCheckBox("All 256, as read");
 	cbRaw->setObjectName("nxRaw");
 	lay->addWidget(cbRaw);
 	list = new xEvoList({"Reg", "Name", "Value", "Means"});
@@ -362,7 +362,7 @@ void xNxRegsPage::draw(Computer* comp) {
 	list->put(g, "68", {"68", "ULA control", hx(v), nx_join({blend[(v >> 5) & 3], nx_bits(v, p68Bits, "")})});
 	list->put(g, "ff", {"FF", "Timex port", hx(N.pff), QString("screen mode %0%1").arg(N.pff & 7).arg((N.pff & 0x40) ? ", INT off" : "")});
 	list->put(g, "14", {"14", "Transparency", hx(nr[0x14]), nx_rgb_text(nx_rgb9(nr[0x14]))});
-	list->put(g, "4a", {"4A", "Fallback colour", hx(nr[0x4a]), nx_rgb_text(nx_rgb9(nr[0x4a]))});
+	list->put(g, "4a", {"4A", "Fallback color", hx(nr[0x4a]), nx_rgb_text(nx_rgb9(nr[0x4a]))});
 	list->put(g, "4b", {"4B", "Sprite transp.", hx(nr[0x4b]), "index"});
 	list->put(g, "4c", {"4C", "Tilemap transp.", hx(nr[0x4c]), "index"});
 	v = nr[0x43];
@@ -999,7 +999,7 @@ xNxTilePage::xNxTilePage(QWidget* p):xEvoInfoPage(HW_ZXNEXT, qMax(tmMapNames.siz
 	top->addWidget(sbPal);
 	top->addStretch(1);
 	lay->insertLayout(0, top);
-	QLabel* legend = new QLabel("The whole map, unscrolled; checker: the transparent index.");
+	QLabel* legend = new QLabel("The whole map, unscrolled. Checkered: transparent index.");
 	legend->setWordWrap(true);
 	lay->addWidget(legend);
 	view->onHover = [this](int x, int y) {
@@ -1143,7 +1143,7 @@ xNxPalPage::xNxPalPage(QWidget* p):xEvoInfoPage(HW_ZXNEXT, palNames.size(), p) {
 	top->addWidget(cbPal);
 	top->addStretch(1);
 	lay->insertLayout(0, top);
-	labLegend = new QLabel("Dashed: the index NR 40 points at, where NR 43 writes.");
+	labLegend = new QLabel("Dashed: the NR 40 index, in the palette NR 43 writes to.");
 	labLegend->setWordWrap(true);
 	lay->addWidget(labLegend);
 	view->cols = view->rows = 16;

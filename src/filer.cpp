@@ -1058,13 +1058,13 @@ static xFilerError err_tab[] = {
 	{ERR_TRD_SIGN, "Not a TR-DOS disk"},
 	{ERR_UDI_SIGN, "Wrong UDI signature"},
 	{ERR_FDI_SIGN, "Wrong FDI signature"},
-	{ERR_FDI_HEAD, "Wrong FDI heads count"},
-	{ERR_HOB_CANT, "Can't create file at disk"},
+	{ERR_FDI_HEAD, "Wrong FDI head count"},
+	{ERR_HOB_CANT, "Can't add file to disk"},
 	{ERR_SCL_SIGN, "Wrong SCL signature"},
 	{ERR_SCL_MANY, "Too many files in SCL"},
 	{ERR_RAW_LONG, "File is too big"},
 	{ERR_DSK_SIGN, "Wrong DSK signature"},
-	{ERR_DSK_WIDE, "DSK holds 86 cylinders at most: save this disk as TRD or UDI"},
+	{ERR_DSK_WIDE, "DSK holds 86 cylinders at most. Save this disk as TRD or UDI"},
 	{ERR_HFE_SIGN, "Wrong HFE signature"},
 	{ERR_TD0_SIGN, "Wrong TD0 signature"},
 	{ERR_TD0_TYPE, "Unsupported TD0"},
@@ -1076,18 +1076,18 @@ static xFilerError err_tab[] = {
 	{ERR_SPG_SIGN, "Wrong SPG signature"},
 	{ERR_SPG_VERSION, "Unsupported SPG version"},
 	{ERR_SZX_SIGN, "Wrong SZX signature"},
-	{ERR_SZX_HW, "SZX snapshot: a machine this emulator does not have"},
-	{ERR_SZX_DATA, "SZX snapshot: no CPU or memory in it"},
-	{ERR_TAP_DATA, "This tape has blocks TAP cannot hold: export it to WAV"},
+	{ERR_SZX_HW, "SZX snapshot is for a machine not emulated here"},
+	{ERR_SZX_DATA, "SZX snapshot has no CPU or memory"},
+	{ERR_TAP_DATA, "This tape has blocks TAP cannot hold. Export it to WAV"},
 	{ERR_TAP_EMPTY, "The tape is empty"},
 	{ERR_NOTRD, "Not a TR-DOS disk"},
 	{ERR_CANT_SAVE, "Can't save in this format"},
 	{ERR_FILE_TYPE, "Unknown file type"},
 	{ERR_SNAP_SHORT, "The snapshot is cut short"},
 	{ERR_NEX_HW, "NEX and SNX files need the ZX Spectrum Next"},
-	{ERR_NEX_SYSTEM, "NEX and SNX files start from NextZXOS, and no System/Next release is here to start them"},
-	{ERR_NEX_NAME, "The file's name cannot be typed in NextZXOS"},
-	{ERR_SNAP_NEXT, "The ZX Spectrum Next's state saves only as .szx"},
+	{ERR_NEX_SYSTEM, "NEX and SNX files start from NextZXOS, and no System/Next release was found"},
+	{ERR_NEX_NAME, "The file name cannot be typed in NextZXOS"},
+	{ERR_SNAP_NEXT, "The ZX Spectrum Next is saved only as .szx"},
 	{ERR_SCR_SIZE, "A screen file is 6912, 6144 or 6976 bytes"},
 	{ERR_SCR_MODE, "The machine is not showing the ZX screen"},
 	{ERR_OK, ""}
@@ -1180,10 +1180,10 @@ static void as_board_refused() {
 	if (as_headless) return;		// the log has the refusal
 	pause_add(PR_EXTRA);
 	QMessageBox::information(nullptr, "Cannot start the disk",
-		"The floppy drives are unavailable while divMMC is enabled: the disk is in its drive, "
-		"but cannot be started.\n\n"
-		"Switch the divMMC off with Media > divMMC, or start a disk image from the "
-		"card in the esxDOS browser (Machine > NMI).");
+		"The floppy drives are unavailable while divMMC is enabled. The disk is in its drive but "
+		"cannot be started.\n\n"
+		"Switch the divMMC off with Media > divMMC, or start a disk image from the card in the "
+		"esxDOS browser (Machine > NMI).");
 	pause_del(PR_EXTRA);
 }
 
@@ -1419,7 +1419,7 @@ static void szx_warn() {
 	} tab[] = {
 		{SZN_RELATIVE, "a model not emulated here, loaded on the closest one"},
 		{SZN_TIMINGS, "the other ULA timing (early/late)"},
-		{SZN_ISSUE, "another board issue (2/3): the EAR bit reads differently"},
+		{SZN_ISSUE, "another board issue (2/3), so EAR reads differently"},
 		{SZN_ULAPLUS, "ULA+ in use"},
 		{SZN_AY, "an AY"},
 		{SZN_BETA, "a Beta 128 disk interface"},
@@ -2254,7 +2254,7 @@ static int snap_carry(const QString& words, const QString& picked, const QString
 			QMessageBox::NoButton, fileDlgParent);
 		box.setInformativeText("Embedded, it loads even if the files are moved or changed. Linked, it is smaller but "
 			"needs the files where they are.\n\n"
-			"Asked once: the file type in the Save dialog changes it later.");
+			"You are asked only once. To change it later, pick the file type in the Save dialog.");
 		QPushButton* embed = box.addButton("Embed", QMessageBox::YesRole);
 		QPushButton* link = box.addButton("Link Only", QMessageBox::NoRole);
 		box.addButton(QMessageBox::Cancel);
@@ -2374,7 +2374,7 @@ int save_file(Computer* comp, const char* name, int id, int drv, int live, const
 			if (inf->id == FL_SNA) {
 				int aligned = live && !comp->rzx.play && snap_align(comp);
 				if (!aligned)
-					comp->msg = (char*)" SNA: no frame position, use SZX ";
+					comp->msg = (char*)" SNA has no frame position. Use SZX ";
 			}
 			int carry = (inf->id == FL_SZX) ? snap_carry(words, flt, carryLine, preLine) : 0;
 			if (carry < 0) return ERR_CANCEL;	// nothing to tell

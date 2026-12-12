@@ -18,7 +18,7 @@ format.
 
 The **General** group at the top of the page:
 
-- **Run opened media**, **Mount opened media** or **Ask: run or mount** - what opening a
+- **Run opened media**, **Mount opened media** or **Ask to run or mount** - what opening a
   tape or a disk does. **Ask** shows the **Open Media** question. If you tick
   **Remember my choice** there, your answer is saved in this setting.
 - **Remember mounted media** - the tape and the disks in the drives are opened again at the

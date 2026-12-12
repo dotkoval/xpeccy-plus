@@ -90,8 +90,8 @@ stopped in the Debugger, the main window draws the frame again at once with the 
 they are now set, as far as the machine had drawn it.
 
 To draw the frame again, the machine runs it once more from a snapshot taken at its start.
-If that cannot be done, a note under the switches says why: **Shown from the next
-frame:** followed by the reason, such as **the tape or a disk command is running** or
+If that cannot be done, a note under the switches says why: **Shown on the next
+frame**, with the reason in parentheses, such as **the tape or a disk command is running** or
 **an RZX is playing or recording**. The layers then change when the machine runs again.
 These snapshots are taken only after the Debugger or the **ZX Evolution** window has been
 open on TSConf once, so at the first stop there may be none yet. The reason is then
@@ -260,7 +260,7 @@ groups:
 ```
 
 The button at the top right of the panel, {icon}`display` **Show in its own window**, moves
-the panel into a window of its own, **ZX Evolution**. In the window the button is pressed
+the panel into a separate window, **ZX Evolution**. In the window the button is pressed
 in. Click it again, or close the window, to put the panel back in the Debugger. While the
 panel is out, its tab in the Debugger says so and has a **Bring it back** button. Unlike
 the **Screen** and **Sound Chips** windows, this one has no command in the **Tools** menu.

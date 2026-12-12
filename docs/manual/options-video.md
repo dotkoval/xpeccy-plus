@@ -103,7 +103,7 @@ Settings...**, open its settings. The window shows every change at once.
   window's edges, the wider side first, so the picture comes to the window's middle and the
   frame round the screen can be all you see. At 100 the picture is as big as without a
   bezel. They are the same for every cabinet;
-- **Fill inside** - the cabinet is as wide as the window, its glass takes all the room the
+- **Full width** - the cabinet is as wide as the window, its glass takes all the room the
   cabinet leaves, and the side fill goes inside the glass around the picture. It is off at
   first, so the cabinet fits the picture and the side fill is around the cabinet;
 - **Dark room** - the cabinet as in a dim room: its plastic in a faint warm light, its
@@ -116,7 +116,7 @@ Settings...**, open its settings. The window shows every change at once.
   folder as `backdrop.png` or `backdrop.jpg`, so it stays when the file it came from is
   moved; one put there by hand is taken too. **Frame** has the hexagons with running light at
   first, **Themed Frame** carbon fiber (or your picture, if there is one), the monitors the
-  side fill. With **Fill inside** nothing is behind the cabinet.
+  side fill. With **Full width** nothing is behind the cabinet.
 
 Without OpenGL there is no bezel. A shader file kept under **Legacy shaders** does not get
 one either: the **Bezel** list is grey then. Cabinets of your own are small text files: see
@@ -289,7 +289,7 @@ settings, such as **PNG, 352×288**. A high-resolution picture comes out twice a
 
 **SCR** and **Hobeta** hold only the standard Spectrum screen. In another video mode (Profi,
 ATM, ZX Evo and TSConf modes of their own, the ZX Spectrum Next), no file is saved, and the
-message says **not the ZX screen: no SCR**.
+message says **SCR needs the ZX screen**.
 
 ## Recording
 

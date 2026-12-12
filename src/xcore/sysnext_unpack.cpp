@@ -240,7 +240,7 @@ static bool sn_unpack_tar_gz(const QString& archive, const QString& dir, QString
 				return sn_fail(err, "Invalid or unsupported tar extended header");
 		} else {
 			if (type != 0 && type != '0' && type != '5')
-				return sn_fail(err, "Unsupported tar entry: links and special files are not allowed");
+				return sn_fail(err, "Links and special files in a tar archive are not supported");
 			QByteArray name = longName.isEmpty() ? sn_field(header, 100) : longName;
 			if (longName.isEmpty() && !memcmp(header + 257, "ustar\0", 6)) {
 				QByteArray prefix = sn_field(header + 345, 155);

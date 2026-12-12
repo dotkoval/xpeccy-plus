@@ -1840,12 +1840,11 @@ QString dbg_reg_tip(const QString& name) {
 			"Mode 1 calls #0038, mode 2 the address in\n"
 			"the table at I * 256 + the byte on the bus";
 	if (name == "IFF1")
-		return "Interrupts enabled: EI sets it, DI clears it,\n"
-			"and so does taking an interrupt. While it is\n"
+		return "Interrupts enabled, set by EI, cleared by DI\n"
+			"and by taking an interrupt. While it is\n"
 			"off, the CPU does not answer INT";
 	if (name == "IFF2")
-		return "A copy of IFF1, kept while an NMI runs:\n"
-			"RETN puts it back into IFF1. LD A,I and\n"
+		return "A copy of IFF1, kept while an NMI runs.\nRETN puts it back into IFF1. LD A,I and\n"
 			"LD A,R show it in the P/V flag";
 	return QString();
 }

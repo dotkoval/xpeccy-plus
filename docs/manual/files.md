@@ -306,7 +306,7 @@ to match.
   first 128K of memory (256K on a Scorpion), but not whether TR-DOS is paged in.
 - `.sna` has no place for the point in the frame. A running machine is saved at the next
   interrupt, which is where loading puts it back. If that cannot be done, the message
-  **SNA: no frame position, use SZX** appears. It keeps 48K or 128K of memory.
+  **SNA has no frame position. Use SZX** appears. It keeps 48K or 128K of memory.
 
 A `.z80` opens on the model it names, as an SZX does. A `.sna` names only 48K or 128K and
 opens on any machine that can run it: a 48K one anywhere, a 128K one on anything but a 48K.

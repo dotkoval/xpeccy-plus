@@ -246,11 +246,11 @@ You can also type data in the command column:
 | `dw #4000` | a word, shown as a word |
 | `dw table` | the label's address, shown as an address |
 
-```{index} Allow ROM wr, ROM; writing to
+```{index} Allow ROM writes, ROM; writing to
 ```
 
 ROM is protected: the Debugger does not write changes to a ROM address unless
-**Allow ROM wr** in the {icon}`settings` **Options** menu is ticked. It never writes to a
+**Allow ROM writes** in the {icon}`settings` **Options** menu is ticked. It never writes to a
 cartridge.
 
 ## Labels and comments
@@ -596,7 +596,7 @@ A right-click on the listing opens a shorter menu: **Breakpoints**, **View**,
 - **Show segment** - addresses as the memory and page they are in: `RAM:05:0000` is the
   first byte of RAM page 5, `ROM:00:0038` a byte of ROM page 0, and `DIV:` a byte of a
   [divMMC](divmmc.md)'s EEPROM or RAM. Off each time Xpeccy+ starts.
-- **Allow ROM wr** - lets the listing, the dump, the filler and a loaded dump write into
+- **Allow ROM writes** - lets the listing, the dump, the filler and a loaded dump write into
   ROM and into a divMMC's EEPROM.
 - **Runtime mapping**, **Clear mapping** - see [How memory is shown](#how-memory-is-shown).
 - **Reset panel layout** - see [Arranging the panels](debugger.md#arranging-the-panels).

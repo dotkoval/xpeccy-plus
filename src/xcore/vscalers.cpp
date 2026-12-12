@@ -274,7 +274,7 @@ bool vid_bezel_room() {
 }
 
 // vid_fit() with the cabinet in use round the picture (vid_set_bezel_margins; Zoom and
-// Fill inside as conf has them): the room is the cabinet's too.
+// Full width as conf has them): the room is the cabinet's too.
 // A cabinet stands around the picture whole: a fitted picture is made smaller by its
 // margins, a window of the zoom's own size grows by them. Zoom takes the margins
 // away again, up to the picture as without a cabinet - the cabinet then runs past
@@ -285,7 +285,7 @@ bool vid_bezel_room() {
 vidFit vid_fit_cab(Video* vid, int mode, const QSize& room, int zoom, int keepRatio, int intScale, int fillBorder,
 	double xscale, double dpr, QRect* glassOut, double* unitOut) {
 	const vCoord crop = vid_crop_size(vid, mode);
-	// the glass's height in picture heights (Fill inside: the room the margins leave)
+	// the glass's height in picture heights (Full width: the room the margins leave)
 	const bool shaped = conf.vid.gl && (bezelAspect > 0.0) && keepRatio && !vid_bezel_inside() && vid_bezel_room();
 	double tall = 1.0;
 	if (shaped) {

@@ -1434,7 +1434,7 @@ void MainWin::slowHint() {
 	xlog(XLG_VIDEO, XLL_INFO, "slow: %.1f fps of %.1f, Frame skip offered", conf.vid.curfps, rate);
 	pause(true, PR_EXTRA);
 	QMessageBox box(QMessageBox::Information, "Frame skip",
-		QString("This computer cannot keep up with the machine: it runs at %0 frames a second instead of "
+		QString("This computer cannot keep up with the machine. It runs at %0 frames a second instead of "
 		"%1.\n\n"
 		"Frame skip leaves out a frame now and then, so the machine and its sound keep their "
 		"speed. You can turn it off in Options (Video).")
@@ -3505,7 +3505,7 @@ void MainWin::screenShot(bool clip) {
 	}
 	if (((frm == SCR_SCR) || (frm == SCR_HOB)) && !scrView.on && !shot_zx_screen(comp)) {
 		scrCounter = 0;		// a series would only say it again
-		setMessage(" not the ZX screen: no SCR ");
+		setMessage(" SCR needs the ZX screen ");
 		return;
 	}
 	QString fnams = shot_path(fext);
@@ -4552,7 +4552,7 @@ void MainWin::mbSet(bool on) {
 // where a menu bar just taken off is found again; fullscreen and borderless have none of their own
 void MainWin::mbGoneNote(bool on) {
 	if (barsOver()) {
-		if (fsBar && !frame->menuBar()->isNativeMenuBar()) setMessage(" menu bar: in a framed window ", 4.0);
+		if (fsBar && !frame->menuBar()->isNativeMenuBar()) setMessage(" menu bar only in a framed window ", 4.0);
 	} else if (!on && mbHidden()) {
 		setMessage(" menu bar: top edge or right-click ", 4.0);
 	}
@@ -5682,7 +5682,7 @@ void MainWin::padGame(const QString& image) {
 	if (!conf.gpctrl->gameImage(image)) return;
 	if (padWin) padWin->sync();
 	QString game = conf.gpctrl->gameFile;
-	setMessage(game.isEmpty() ? QString(" gamepad: own bindings ") : QString(" gamepad: %0 ").arg(QFileInfo(game).fileName()));
+	setMessage(game.isEmpty() ? QString(" gamepad: your bindings ") : QString(" gamepad: %0 ").arg(QFileInfo(game).fileName()));
 }
 
 // Player 1's table changed while a game's .pad is in effect: the first change

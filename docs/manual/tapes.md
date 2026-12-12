@@ -82,7 +82,7 @@ Double-click a block to wind the tape to its start.
 
 Tick the box in the first column to stop the tape when it reaches that block. Some tapes
 mark such stops themselves. The **Info** column then says **stop the tape**, or
-**stop the tape on a 48K**.
+**stops the tape on a 48K**.
 
 The buttons beside the list work on the selected block:
 

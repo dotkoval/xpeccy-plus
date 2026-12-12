@@ -36,7 +36,7 @@ xCheatWin::xCheatWin(QWidget* p) : QDialog(p) {
 	btnOpen->setAutoDefault(false);
 	btnClear->setAutoDefault(false);
 	connect(btnOpen, &QPushButton::clicked, this, [this]() {
-		QString path = QFileDialog::getOpenFileName(this, "Open cheats", QString::fromLocal8Bit(conf.lastDir.c_str()),
+		QString path = QFileDialog::getOpenFileName(this, "Open Cheats", QString::fromLocal8Bit(conf.lastDir.c_str()),
 			"Cheats (*.pok *.POK);;All files (*)");
 		if (path.isEmpty()) return;
 		conf.lastDir = std::string(QFileInfo(path).dir().absolutePath().toLocal8Bit().data());
@@ -203,11 +203,11 @@ void xCheatWin::pokeByHand() {
 	if ((adr < 0) || (val < 0)) return;
 	int res = cheats_hand_poke(conf.zx, adr, val);
 	if ((res == CHT_RZX) || (res == CHT_GUEST)) {
-		note((res == CHT_RZX) ? "An RZX is playing: no POKEs while it plays." : "In a netplay session, POKEs are the host's.");
+		note((res == CHT_RZX) ? "POKEs are off while an RZX is playing." : "Only the host can POKE in netplay.");
 		return;
 	}
 	if (res != POK_FITS) {
-		note(QString("No RAM at %0 (#%1): no POKE made.").arg(adr).arg(adr, 4, 16, QChar('0')).toUpper());
+		note(QString("No RAM at %0 (#%1) to POKE.").arg(adr).arg(adr, 4, 16, QChar('0')).toUpper());
 		return;
 	}
 	note(QString());
@@ -228,7 +228,7 @@ bool xCheatWin::openFile(const QString& path) {
 	}
 	QString why;
 	switch (err) {
-		case POK_ERR_EMPTY: why = "It has no trainers: it is not a .pok file."; break;
+		case POK_ERR_EMPTY: why = "It is not a .pok file. It has no trainers."; break;
 		case POK_ERR_SIZE: why = "It is too big for a .pok file."; break;
 		case POK_ERR_MEM: why = "Out of memory."; break;
 		default: why = "It can't be read."; break;
@@ -267,7 +267,7 @@ void xCheatWin::onClick(QTreeWidgetItem* it, int col) {
 	QString miss;
 	int res = cheats_set(conf.zx, idx, !on, false, &miss);
 	if (res == POK_MISMATCH) {
-		QString q = QString("\"%0\" does not match this release: the bytes it changes are not what it expects.\n\n"
+		QString q = QString("\"%0\" does not match this release. The bytes it changes are not what it expects.\n\n"
 			"POKE anyway?").arg(name);
 		if (areSure(q.toUtf8().constData()))
 			res = cheats_set(conf.zx, idx, true, true);
@@ -275,8 +275,8 @@ void xCheatWin::onClick(QTreeWidgetItem* it, int col) {
 			res = POK_FITS;
 	}
 	switch (res) {
-		case CHT_RZX: note("An RZX is playing: no POKEs while it plays."); break;
-		case CHT_GUEST: note("In a netplay session, POKEs are the host's."); break;
+		case CHT_RZX: note("POKEs are off while an RZX is playing."); break;
+		case CHT_GUEST: note("Only the host can POKE in netplay."); break;
 		case POK_NO_PAGE: note(QString("\"%0\" POKEs a 128K page this machine lacks.").arg(name)); break;
 		case POK_NO_RAM: note(QString("\"%0\" POKEs where the machine has no RAM now.").arg(name)); break;
 		case CHT_NO_LABEL:
@@ -369,7 +369,7 @@ void xCheatWin::fill() {
 	foreach(const xCheatRow& r, rows) ask |= (r.ask != 0);
 	tree->setColumnHidden(CW_VALUE, !ask);
 	rzx = conf.zx->rzx.play;
-	if (rzx) note("An RZX is playing: no POKEs while it plays.");
+	if (rzx) note("POKEs are off while an RZX is playing.");
 }
 
 void xCheatWin::upd() {

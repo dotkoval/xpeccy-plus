@@ -97,7 +97,7 @@ are there only on a machine with a disk interface. **ZX Evo** is there only on a
 Evolution, with TSConf or BaseConf, and **Palette** on every other machine. **ZX Next** is
 there only on a ZX Spectrum Next.
 
-**Screen**, **Sound Chip** and **Heat map** can also be windows of their own, which work
+**Screen**, **Sound Chip** and **Heat map** can also be separate windows, which work
 while the machine runs. **Tools > Screen**, **Tools > Sound Chips** and
 **Tools > Heat Map** open them. **ZX Evo** and **ZX Next** can be windows too: use the
 {icon}`display` button at the top right of the panel. See [Device panels](#device-panels).
@@ -130,7 +130,7 @@ palette, and on a ZX Evolution or a ZX Spectrum Next its video hardware. Each is
 its own, on a tab beside **Breakpoints** or **DUMP**. Like every panel, they show the state
 in which the machine stopped, and they change with each step.
 
-The **Screen** and **Sound Chip** panels can also be windows of their own that work while
+The **Screen** and **Sound Chip** panels can also be separate windows that work while
 the machine runs: see [Screen and Sound Chips windows](tools.md#screen-and-sound-chips-windows).
 So can the **ZX Evo** and **ZX Next** panels: see
 [The ZX Evolution window](debugger-zx-evo.md#the-zx-evolution-window).

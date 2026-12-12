@@ -53,7 +53,7 @@ const dlApi& dl_api() {
 			if (lib) break;
 		}
 		if (!lib) {
-			api.why = "Downloading needs libcurl: install the libcurl4 or libcurl package";
+			api.why = "Downloading needs libcurl. Install the libcurl4 or libcurl package";
 			return;
 		}
 		bool all = dl_sym(lib, "curl_global_init", &api.global_init)
@@ -83,7 +83,7 @@ const dlApi& dl_api() {
 		api.slist_free_all = curl_slist_free_all;
 #endif
 		if (api.global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
-			api.why = "libcurl does not start";
+			api.why = "libcurl failed to start";
 			return;
 		}
 		curl_version_info_data* ver = api.version_info(CURLVERSION_NOW);
@@ -311,7 +311,7 @@ void xDownload::run(QString url, QString part, int timeout, qint64 limit) {
 		}
 		t.h = api.easy_init();
 		if (!t.h) {
-			finish(DL_FAIL, "libcurl does not start");
+			finish(DL_FAIL, "libcurl failed to start");
 			return;
 		}
 		char detail[CURL_ERROR_SIZE] = {0};
@@ -429,7 +429,7 @@ int dl_request(const std::string& method, const std::string& url, const std::str
 	const QString host = QUrl(QString::fromStdString(url)).host();
 	CURL* h = api.easy_init();
 	if (!h) {
-		*error = "libcurl does not start";
+		*error = "libcurl failed to start";
 		return 0;
 	}
 	dlCall c;

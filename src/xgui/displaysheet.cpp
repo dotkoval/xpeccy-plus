@@ -71,7 +71,7 @@ xDisplaySheet::xDisplaySheet(QWidget* parent) : QDialog(parent) {
 	foreach(QPushButton* btn, QList<QPushButton*>() << btnAll << btnDef << btnSave << btnDel << btnClose)
 		btn->setAutoDefault(false);
 	gpuLab = new QLabel;
-	gpuLab->setToolTip(tr("GPU time this look takes per frame, and its share of the time between two display refreshes"));
+	gpuLab->setToolTip(tr("GPU time per frame for this look, and its share of a display refresh"));
 	QFont fnt = gpuLab->font();
 	fnt.setItalic(true);
 	gpuLab->setFont(fnt);
@@ -168,8 +168,8 @@ static QString knob_tip(const xShdParam& p) {
 	if (!(p.flat && conf.vid.flatScreen)) return p.tip;
 	QString tip = p.tip;
 	while (tip.endsWith('.')) tip.chop(1);
-	return tip.isEmpty() ? xDisplaySheet::tr("Flat screen is on: moving it turns Flat screen off")
-		: xDisplaySheet::tr("%1. Flat screen is on: moving it turns Flat screen off").arg(tip);
+	return tip.isEmpty() ? xDisplaySheet::tr("Flat screen is on. Moving this turns it off")
+		: xDisplaySheet::tr("%1. Flat screen is on. Moving this turns it off").arg(tip);
 }
 
 void xDisplaySheet::refresh() {
@@ -309,7 +309,7 @@ QWidget* xDisplaySheet::knob(const xShdParam& p) {
 	QToolButton* back = new QToolButton;
 	back->setIcon(QIcon(":/images/refresh.png"));
 	back->setAutoRaise(true);
-	back->setToolTip(tr("Back to this look's value"));
+	back->setToolTip(tr("Restore this look's value"));
 	back->setObjectName("back_" + name);
 	QSizePolicy keep = back->sizePolicy();
 	keep.setRetainSizeWhenHidden(true);

@@ -233,7 +233,7 @@ xOverlayPlacer::xOverlayPlacer(const QString& nam, QWidget* parent) : QDialog(pa
 	QLabel* labTitle = new QLabel(tr("Title"));
 	title = new QLineEdit(sk.title);
 	title->setObjectName("overlayTitle");
-	title->setToolTip(tr("Its name in the Bezel list"));
+	title->setToolTip(tr("The title in the Bezel list"));
 	top->addWidget(labTitle);
 	top->addWidget(title, 1);
 	label_for(labTitle, title);
@@ -246,7 +246,7 @@ xOverlayPlacer::xOverlayPlacer(const QString& nam, QWidget* parent) : QDialog(pa
 		num[i] = new QSpinBox;
 		num[i]->setObjectName(ids[i]);
 		num[i]->setRange((i < 2) ? 0 : kSmallest, (i & 1) ? isz.height() : isz.width());
-		num[i]->setToolTip(tr("The screen's place in the picture, in its pixels"));
+		num[i]->setToolTip(tr("Where the screen sits in the picture, in pixels"));
 		if (i) row->addSpacing(12);
 		row->addWidget(lab);
 		row->addWidget(num[i]);
@@ -257,12 +257,12 @@ xOverlayPlacer::xOverlayPlacer(const QString& nam, QWidget* parent) : QDialog(pa
 	QPushButton* reset = new QPushButton(tr("Reset"));
 	reset->setObjectName("overlayReset");
 	reset->setAutoDefault(false);
-	reset->setToolTip(tr("Back to the clear hole found in the picture"));
+	reset->setToolTip(tr("Reset to the detected transparent area"));
 	reset->setEnabled(!found.isEmpty());
 	row->addWidget(reset);
 	lay->addLayout(row);
 	if (found.isEmpty()) {
-		QLabel* none = new QLabel(tr("No clear hole was found in the picture: place the screen by hand."));
+		QLabel* none = new QLabel(tr("No transparent area was found. Place the screen by hand."));
 		none->setWordWrap(true);
 		lay->addWidget(none);
 	}
@@ -323,7 +323,7 @@ void xOverlayPlacer::done(int r) {
 	if (r == QDialog::Accepted) {
 		QRect scr = canvas->screen();
 		if (!bezel_overlay_save(name, title->text(), scr)) {
-			QMessageBox::warning(this, windowTitle(), tr("The overlay could not be written into the configuration's folder"));
+			QMessageBox::warning(this, windowTitle(), tr("Could not save the overlay to the config folder"));
 			return;
 		}
 	}
@@ -350,9 +350,9 @@ bool overlay_add(QWidget* host, const std::function<void()>& changed) {
 	if (got != BEZEL_PIC_OK) {
 		QMessageBox::warning(host, QCoreApplication::translate("xOverlayPlacer", "Overlay picture"),
 			(got == BEZEL_PIC_KIND) ? QCoreApplication::translate("xOverlayPlacer", "This is not a PNG picture, or it is damaged")
-			: (got == BEZEL_PIC_BIG) ? QCoreApplication::translate("xOverlayPlacer", "The picture is too large: 64 megapixels at most")
-			: (got == BEZEL_PIC_SMALL) ? QCoreApplication::translate("xOverlayPlacer", "The picture is too small: 8 pixels across and down at least")
-			: QCoreApplication::translate("xOverlayPlacer", "The picture could not be copied into the configuration's folder"));
+			: (got == BEZEL_PIC_BIG) ? QCoreApplication::translate("xOverlayPlacer", "The picture is larger than 64 megapixels")
+			: (got == BEZEL_PIC_SMALL) ? QCoreApplication::translate("xOverlayPlacer", "The picture is smaller than 8 by 8 pixels")
+			: QCoreApplication::translate("xOverlayPlacer", "Could not copy the picture to the config folder"));
 		return false;
 	}
 	// on at once, its screen placed; cancelled: gone again, the Bezel of before back

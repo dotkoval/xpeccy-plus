@@ -115,7 +115,7 @@ emulator, no download is needed at all.
 **The Next's own card.** The card you make or pick in this window is the Next's own: it goes
 in whenever the Next runs. If a card of yours with System/Next on it is in the slot, that
 card is used instead. A card without System/Next is put aside while the Next runs, the
-message **no System/Next: the Next's card in** appears, and your card comes back for the
+message **no System/Next, ZX Next card put in** appears, and your card comes back for the
 next machine. On the Next, **Media > SD Card > Eject** puts its own card back.
 
 The **SD Card** menu has the same items as on the ZX Evolution: **Open Image...**, **Open
@@ -178,7 +178,7 @@ open another card or switch machines, and the settings keep it all along. If you
 If there is no System/Next at all, Xpeccy+ offers to download it (about 51 MB) and then
 starts the program. If a file or folder name has a space or letters that cannot be typed in
 NextZXOS, its short name is used on the card instead. If even that fails, the message is
-**The file's name cannot be typed in NextZXOS**, and the card in the slot stays as it was,
+**The file name cannot be typed in NextZXOS**, and the card in the slot stays as it was,
 with whatever program is running from it.
 
 ## Snapshots

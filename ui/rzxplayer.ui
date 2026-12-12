@@ -158,7 +158,7 @@
         </size>
        </property>
        <property name="toolTip">
-        <string>Record: from the machine as it is, or from this point of the recording being played</string>
+        <string>Record from the machine as it is, or from this point of the recording being played</string>
        </property>
        <property name="text">
         <string>...</string>

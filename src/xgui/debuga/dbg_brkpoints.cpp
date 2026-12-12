@@ -596,7 +596,7 @@ void xBrkManager::chaType(int i) {
 	ui.labStart->setText(port ? "Port" : "Address");
 	ui.labTo->setText(port ? "mask" : "to");
 	ui.leStart->setToolTip(port ? "The port number" : brk_is_cell(t) ? "Offset, CPU address, page:offset or label" : "An address or a label");
-	ui.leEnd->setToolTip(port ? "The bits of the port that must match" : "The last address of a range. Empty: one address");
+	ui.leEnd->setToolTip(port ? "The bits of the port that must match" : "End of a range. Leave empty for one address");
 	ui.brkRead->setToolTip(port ? "Fires on IN" : "Fires on a read");
 	ui.brkWrite->setToolTip(port ? "Fires on OUT" : "Fires on a write");
 	switch (t) {

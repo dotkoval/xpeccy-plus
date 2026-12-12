@@ -288,7 +288,7 @@ int evo_set_layers(int hide) {
 		if (res) {
 			frame_publish();
 		} else {
-			layersNote = QString("Shown from the next frame: %0.").arg(xreplay_why());
+			layersNote = QString("Shown on the next frame (%0).").arg(xreplay_why());
 		}
 	} else {
 		tsl_recompose(comp->vid);
@@ -1214,7 +1214,7 @@ void xEvoPalPage::setup(int hw) {
 	}
 	view->pick = -1;
 	labLegend->setText(ts ? "B, T0, T1, S: the rows the bitmap, tile layers and sprites use now. Dashed: the border. "
-		"With VDAC_MODE 0 (PWM) a level is full from 24." : "Dashed: the border.");
+		"In VDAC_MODE 0 (PWM) levels 24 and up are full." : "Dashed: the border.");
 	setNames(nl, nl, {"#FFFFFF", "border"});		// after the grid's sizes: it fits
 }
 
@@ -1491,7 +1491,7 @@ xEvoWidget::xEvoWidget(int kind, QString i, QString t, QWidget* p):xDockWidget(i
 
 	gone = new QWidget;
 	QVBoxLayout* glay = new QVBoxLayout(gone);
-	QLabel* lab = new QLabel(QString("The %0 panel is in a window of its own.").arg((kind == NEXT_PANEL) ? "ZX Next" : "ZX Evolution"));
+	QLabel* lab = new QLabel(QString("The %0 panel is in a separate window.").arg((kind == NEXT_PANEL) ? "ZX Next" : "ZX Evolution"));
 	lab->setAlignment(Qt::AlignCenter);
 	lab->setWordWrap(true);
 	QPushButton* btn = new QPushButton("Bring it back");

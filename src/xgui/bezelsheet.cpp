@@ -24,12 +24,12 @@ namespace {
 const xSliderRow rows[xBezelSheet::Count] = {
 	{"bezelDepth", "Depth", "How deep the screen sits behind the cabinet's face", BEZEL_DEPTH_MIN, BEZEL_DEPTH_MAX, 5, 10, BEZEL_DEPTH_DEF},
 	{"bezelRing", "Black rim", "How wide the black rim round the picture is", 0, BEZEL_RING_MAX, 1, 5, BEZEL_RING_DEF},
-	{"bezelGlass", "Glass corners", "How round the glass's corners are", 0, BEZEL_CORNER_MAX, 2, 10, BEZEL_GLASS_DEF},
+	{"bezelGlass", "Glass corners", "How round the glass corners are", 0, BEZEL_CORNER_MAX, 2, 10, BEZEL_GLASS_DEF},
 	{"bezelSlope", "Slope corners", "How round the slope's outer edge is", 0, BEZEL_CORNER_MAX, 2, 10, BEZEL_SLOPE_DEF},
 	{"bezelCorner", "Cabinet corners", "How round the cabinet's corners are", 0, BEZEL_CORNER_MAX, 2, 10, BEZEL_CORNER_DEF},
 	{"bezelReflect", "Reflection", "How much the cabinet reflects the picture's light", 0, 100, 5, 10, BEZEL_REFLECT_DEF},
-	{"bezelZoomX", "Zoom horizontal", "Zooms in on the picture's middle:\nthe cabinet's sides go past the window", 0, 100, 5, 10, 0},
-	{"bezelZoomY", "Zoom vertical", "Zooms in on the picture's middle:\nits top and bottom go past the window", 0, 100, 5, 10, 0},
+	{"bezelZoomX", "Zoom horizontal", "Zooms in on the middle of the picture.\nThe sides of the cabinet go off-screen", 0, 100, 5, 10, 0},
+	{"bezelZoomY", "Zoom vertical", "Zooms in on the middle of the picture.\nThe top and bottom go off-screen", 0, 100, 5, 10, 0},
 };
 
 // a list that tells a change by a key, the list closed, from a pick in the open list
@@ -80,9 +80,9 @@ xBezelSheet::xBezelSheet(QWidget* parent) : QWidget(parent) {
 		});
 		return box;
 	};
-	inside = tick(tr("Fill inside"), "bezelInside", tr("The cabinet as wide as the window,\nthe side fill inside its glass"), Count,
+	inside = tick(tr("Full width"), "bezelInside", tr("Widens the cabinet to the window,\nwith the side fill inside the glass"), Count,
 		[this](int on) { conf.vid.bezelInside = on; byInside(); });
-	dark = tick(tr("Dark room"), "bezelDark", tr("The cabinet in a dim room:\nits lamps glow, the picture stays"), Count + 1,
+	dark = tick(tr("Dark room"), "bezelDark", tr("Dims the room. The lamps glow,\nthe picture stays as it is"), Count + 1,
 		[](int on) { conf.vid.bezelDark = on; });
 	// what is behind it, by BEZEL_BACK_*
 	QLabel* lab = new QLabel(tr("Backdrop"));
@@ -114,7 +114,7 @@ xBezelSheet::xBezelSheet(QWidget* parent) : QWidget(parent) {
 	QPushButton* place = new QPushButton(tr("Place Screen..."));
 	place->setObjectName("bezelPlace");
 	place->setAutoDefault(false);
-	place->setToolTip(tr("Where the picture shows in the overlay"));
+	place->setToolTip(tr("Set where the screen sits in the overlay"));
 	QPushButton* drop = new QPushButton(tr("Remove"));
 	drop->setObjectName("bezelRemove");
 	drop->setAutoDefault(false);
@@ -181,8 +181,8 @@ bool xBezelSheet::pickPicture() {
 	if (got > 0) {
 		QMessageBox::warning(host, tr("Backdrop picture"),
 			(got == BEZEL_PIC_KIND) ? tr("This is not a PNG or JPEG picture, or it is damaged")
-			: (got == BEZEL_PIC_BIG) ? tr("The picture is too large: 64 megapixels at most")
-			: tr("The picture could not be copied into the configuration's folder"));
+			: (got == BEZEL_PIC_BIG) ? tr("The picture is larger than 64 megapixels")
+			: tr("Could not copy the picture to the config folder"));
 	}
 	// (none taken: one that is there stays on)
 	return !was.isEmpty() || (conf.vid.bezelBackdrop == BEZEL_BACK_PICTURE);

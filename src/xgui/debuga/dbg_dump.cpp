@@ -173,7 +173,7 @@ void xDumpModel::mwr(int adr, unsigned char bt) {
 		comp_poke(comp, adr, bt, conf.dbg.romwr);
 	} else {
 		int area = dump_view_area(mode);
-		comp_cell_poke(comp, area, page, dump_page_ofs(comp, area, adr), bt, conf.dbg.romwr);	// ROM: with Allow ROM wr only
+		comp_cell_poke(comp, area, page, dump_page_ofs(comp, area, adr), bt, conf.dbg.romwr);	// ROM: with Allow ROM writes only
 	}
 }
 
@@ -1110,7 +1110,7 @@ xDumpWidget::xDumpWidget(QString i, QString t, QWidget* p):xDockWidget(i,t,p) {
 	ui.cbDumpView->addItem("RAM", XVIEW_RAM);
 	ui.cbDumpView->addItem("ROM", XVIEW_ROM);
 	ui.cbDumpView->addItem("DIV", XVIEW_DIV);
-	ui.cbDumpView->setItemData(3, "divMMC's RAM by 8K bank", Qt::ToolTipRole);
+	ui.cbDumpView->setItemData(3, "divMMC RAM, by 8K bank", Qt::ToolTipRole);
 
 	ui.leDumpPageBase->setXFlag(XHS_DEC | XHS_ADDR);	// an address: in the debugger's numbers
 	ui.leDumpPageBase->setMin(0);

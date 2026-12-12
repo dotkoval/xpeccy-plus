@@ -875,7 +875,7 @@ void MainWin::makeBoardActs() {
 		conf.snd.all.board = act->data().toInt();
 		int own = xm_snd_drop_running(SND_GRP_BOARD);
 		setMessage((own == SND_GLOBAL) ? QString(" board filter: %0 ").arg(act->text())
-			: QString(" board filter: %0; own %1 cleared ").arg(act->text(), board_type_name(own)));
+			: QString(" board filter: %0 instead of %1 ").arg(act->text(), board_type_name(own)));
 		saveConfig();
 	});
 	// and the Sound page's Low cut and High cut, switches of their own
@@ -984,7 +984,7 @@ void MainWin::syncActions() {
 	divAct->setChecked(fits && comp->div->model);
 	QString divTip = "No divMMC on this machine";
 	if (fits) {
-		divTip = comp->div->model ? "divMMC off - a Hard Reset" : "divMMC on - a Hard Reset";
+		divTip = comp->div->model ? "Hard Reset with divMMC off" : "Hard Reset with divMMC on";
 		QString key = shortcut_key(XCUT_DIVMMC);
 		if (!key.isEmpty()) divTip += QString(" (%0)").arg(key);
 	}
@@ -1143,13 +1143,13 @@ void MainWin::updateStatus() {
 		if (slot) {
 			SDCard* sdc = comp->sdc;
 			tip = "SD card\n" + (sdc->image ? QDir::toNativeSeparators(QString::fromLocal8Bit(sdc->image)) : QString("(no card)"));
-			if (sdc->image && xm_next_own_in()) tip += "\nthe Next's own card (System/Next)";
+			if (sdc->image && xm_next_own_in()) tip += "\nthe Next card (System/Next)";
 			QString prog = xm_next_launch_what();
 			if (!prog.isEmpty()) {
 				QString user = QString::fromLocal8Bit(xm_next_card_kept().c_str());
 				tip = QString("SD card\nCard for %0: %1").arg(prog, (sdc->vfat && !sdc->vfat->home)
-					? QString("System/Next; writes are kept in memory") : QString("System/Next and the program's folder"));
-				if (!user.isEmpty()) tip += QString("\nyours, %0, is back on Eject").arg(QFileInfo(user).fileName());
+					? QString("System/Next (writes stay in memory)") : QString("System/Next and the program's folder"));
+				if (!user.isEmpty()) tip += QString("\nEject puts your %0 back in").arg(QFileInfo(user).fileName());
 			}
 			if (sdc->image && sdc_protected(sdc)) tip += "\nwrite protected";
 		} else {

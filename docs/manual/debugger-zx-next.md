@@ -10,7 +10,7 @@ there only on the **ZX Spectrum Next**, on a tab beside **Breakpoints**, and has
 tabs: **Registers**, **Sprites**, **Copper**, **Layers**, **Tilemap**, **Palette** and
 **DMA**. A value that has changed since the last step is in the **Changed** color.
 
-Like the ZX Evo panel, it moves into a window of its own, **ZX Next**, when you click
+Like the ZX Evo panel, it moves into a separate window, **ZX Next**, when you click
 {icon}`display` **Show in its own window**. The window follows the machine while it runs
 (see [The ZX Evolution window](debugger-zx-evo.md#the-zx-evolution-window)).
 
@@ -28,8 +28,8 @@ The **Registers** tab lists the Next's registers in groups: **Machine**, **Memor
 
 Besides the Next registers, the list has the ports and the state behind them: the 128K,
 +3 and Pentagon paging ports, the layer 2 port, the divMMC and the Multiface, the four
-CTC channels, the AY select and the DACs, and the speed of each UART. Tick **All 256, as
-a read gives them** to see every Next register, by number, as a program reads it.
+CTC channels, the AY select and the DACs, and the speed of each UART. Tick **All 256, as read**
+to see every Next register, by number, as a program reads it.
 
 ## Sprites
 

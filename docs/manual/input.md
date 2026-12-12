@@ -276,7 +276,7 @@ switch it to DInput.
 | **Sinclair port 2 (left)** | keys 4, 3, 1, 2, 5 |
 | **Cursor/Protek/AGF** | keys 7, 6, 5, 8, 0 |
 | **QAOP** | keys Q, A, O, P, and Space or M for fire, picked in the list beside it |
-| **Custom** | Spectrum keys of your own; it starts as QAOP and Space |
+| **Custom** | Spectrum keys you choose; it starts as QAOP and Space |
 
 Picking **Kempston** switches the machine's Kempston joystick on if it is off. The rows
 **Fire 2** to **Fire 4** are shown only when the machine has the 8-bit Kempston.
@@ -325,7 +325,7 @@ added can do one of these:
   the longer it lasts;
 - **Action** - run any command of the emulator, as its hotkey does.
 
-**Turbo: repeats while held** is the same as the row's **Turbo** box. {icon}`ok-apply` **OK** keeps the
+**Turbo (repeats while held)** is the same as the row's **Turbo** box. {icon}`ok-apply` **OK** keeps the
 changes.
 
 ### Saving the bindings

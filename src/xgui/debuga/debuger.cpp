@@ -3280,11 +3280,11 @@ void DebugWin::loadDump() {
 		return;
 	}
 	if (start + dumpSize > dump_room(oui.cbSource, oui.sbPage)) {
-		shitHappens("The file runs past the end of the memory");
+		shitHappens("The file goes past the end of memory");
 		return;
 	}
 	if (comp_cell_rom(area) && !conf.dbg.romwr) {
-		shitHappens("This is ROM: tick Allow ROM wr to write it");
+		shitHappens("This is ROM. Turn on Allow ROM writes first.");
 		return;
 	}
 	QFile file(dumpPath);
