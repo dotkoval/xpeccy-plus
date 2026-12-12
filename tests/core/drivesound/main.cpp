@@ -6,6 +6,8 @@
 //   joins     at 3/6/12/20/30 ms a step and a turbo burst: every piece joins the one
 //             before on a rising zero crossing; the steps all played, or let go past the lag
 //   motor     on, off, on again in its run-down: the joins at zero crossings, it stops
+//   resume    a stop cut by a start and a start by a stop: the other piece comes in at the
+//             same speed, no louder; runs of five; a pack's recordings of other lengths
 //   output    48000 and 44100, open and in a case: the rate, no sample past int16
 //   two       two drives on the motor line: one recording, +3 dB
 //   door      a door shut while it opens cuts the opening; a disk swapped, at rest or while
@@ -235,6 +237,143 @@ static void test_motor(Engine* e) {
 	printf("on, off, on in its run-down, off: no jump past the recordings' own or the loop's: %s\n",
 		ok(most <= std::max(own, loopJoin) + 2));
 	printf("it runs down and stops: %s\n", ok(stops));
+}
+
+// the motor switched on and off at these times (ms), the output and every join between a
+// start and an end: where the piece cut stood and where the other came in
+struct MotorRun {
+	struct Join {const Pcm* from; int cut; const Pcm* to; int at; size_t i;};
+	std::vector<float> out;
+	std::vector<Join> joins;
+	int fromRest = 0, fromFull = 0;		// starts entered at their first sample, ends likewise
+};
+
+static MotorRun run_motor(const Pack& pk, const std::vector<std::pair<double, bool>>& ev, double secs) {
+	MotorLayer m;
+	m.pk = &pk;
+	MotorRun r;
+	size_t ei = 0;
+	const Pcm* was = nullptr;
+	int wasPos = 0;
+	for (long long t = 0; t < (long long)(secs * pk.rate); t++) {
+		while ((ei < ev.size()) && ((long long)(ev[ei].first * pk.rate / 1000) <= t)) {
+			m.on = ev[ei].second;
+			ei++;
+		}
+		r.out.push_back(m.next());
+		const Pcm* p = m.cur.live() || (m.cur.p && m.cur.pos) ? m.cur.p : nullptr;
+		if (p && (p != was)) {
+			int at = m.cur.pos - 1;
+			if ((p == &pk.motorStart) && !at) r.fromRest++;
+			if ((p == &pk.motorEnd) && !at) r.fromFull++;
+			bool ends = (was == &pk.motorStart) || (was == &pk.motorEnd);
+			if (ends && ((p == &pk.motorStart) || (p == &pk.motorEnd)))
+				r.joins.push_back({was, wasPos, p, at, r.out.size() - 1});
+		}
+		if (p) {
+			was = p;
+			wasPos = m.cur.pos;
+		} else if (m.state == MotorLayer::OFF) {
+			was = nullptr;
+		}
+	}
+	return r;
+}
+
+static double out_rms(const std::vector<float>& o, long long a, long long b) {
+	a = std::max(0LL, a);
+	b = std::min((long long)o.size(), b);
+	double s = 0;
+	for (long long i = a; i < b; i++) s += (double)o[i] * o[i];
+	return (b > a) ? sqrt(s / (b - a)) : 0;
+}
+
+// at each join: the same speed on both sides, no step past the recordings' own, never
+// louder just after than just before
+static void judge_joins(const Pack& pk, const MotorRun& r, int own, bool* speed, bool* step, bool* level) {
+	MotorLayer m;
+	m.pk = &pk;
+	int w = pk.rate / 100;
+	for (const MotorRun::Join& j : r.joins) {
+		if (fabsf(m.speed(j.to, j.at) - m.speed(j.from, j.cut)) > 0.05f) *speed = false;
+		for (size_t k = j.i - 2; k <= j.i + 2; k++)
+			if (fabsf(r.out[k] - r.out[k - 1]) > own + 2) *step = false;
+		double before = out_rms(r.out, (long long)j.i - w, (long long)j.i);
+		double after = out_rms(r.out, (long long)j.i, (long long)j.i + w);
+		if (after > before * 1.41 + 1) *level = false;
+	}
+}
+
+static int own_step(const Pack& pk) {
+	int own = 0;
+	for (const Pcm* p : {&pk.motorStart, &pk.motorLoop, &pk.motorEnd})
+		for (size_t i = 1; i < p->size(); i++) own = std::max(own, abs((*p)[i] - (*p)[i - 1]));
+	return std::max(own, abs(pk.motorLoop.front() - pk.motorLoop.back()));
+}
+
+static bool silent_after(const MotorRun& r, const Pack& pk, double secs) {
+	for (size_t i = r.out.size() - (size_t)(secs * pk.rate); i < r.out.size(); i++)
+		if (r.out[i] != 0) return false;
+	return true;
+}
+
+// a start in a run-down comes in where the motor's speed is, at the level it had, and the
+// other way round; a run of them never falls back to rest or to full speed
+static void test_resume(Engine* e) {
+	printf("== resume\n");
+	const Pack& pk = e->pack();
+	int own = own_step(pk);
+	for (double c : {50.0, 150.0, 245.0, 400.0}) {
+		MotorRun r = run_motor(pk, {{0, true}, {1500, false}, {1500 + c, true}, {3000, false}}, 4);
+		bool speed = true, step = true, level = true;
+		judge_joins(pk, r, own, &speed, &step, &level);
+		bool in = (r.joins.size() == 1) && (r.joins[0].to == &pk.motorStart) && (r.joins[0].at > 0);
+		printf("a stop cut by a start at %g ms: the start entered at %.0f ms: %s; the same speed: %s; no step: %s; no louder: %s\n",
+			c, in ? r.joins[0].at * 1000.0 / pk.rate : -1.0, ok(in), ok(speed), ok(step), ok(level));
+	}
+	for (double c : {30.0, 60.0, 90.0}) {
+		MotorRun r = run_motor(pk, {{0, true}, {c, false}}, 1.5);
+		bool speed = true, step = true, level = true;
+		judge_joins(pk, r, own, &speed, &step, &level);
+		bool in = (r.joins.size() == 1) && (r.joins[0].to == &pk.motorEnd) && (r.joins[0].at > 0);
+		printf("a start cut by a stop at %g ms: the end entered at %.0f ms: %s; the same speed: %s; no step: %s; no louder: %s; it stops: %s\n",
+			c, in ? r.joins[0].at * 1000.0 / pk.rate : -1.0, ok(in), ok(speed), ok(step), ok(level), ok(silent_after(r, pk, 0.5)));
+	}
+	// SPACE.SCL with Fast Disk Access: on for 90 ms, off for 550; and a quicker run
+	struct {const char* name; double on, off;} runs[] = {{"on 90 ms, off 550 ms", 90, 550}, {"on 60 ms, off 245 ms", 60, 245}};
+	for (auto& rn : runs) {
+		std::vector<std::pair<double, bool>> ev = {{0, true}, {2000, false}};
+		double t = 2000;
+		for (int k = 0; k < 5; k++) {
+			ev.push_back({t += rn.off, true});
+			ev.push_back({t += rn.on, false});
+		}
+		MotorRun r = run_motor(pk, ev, t / 1000 + 1.5);
+		bool speed = true, step = true, level = true;
+		judge_joins(pk, r, own, &speed, &step, &level);
+		printf("five times %s: %i joins; from rest %i, from full speed %i; the same speed: %s; no step: %s; no louder: %s; it stops: %s\n",
+			rn.name, (int)r.joins.size(), r.fromRest, r.fromFull, ok(speed), ok(step), ok(level), ok(silent_after(r, pk, 0.5)));
+	}
+	// a folder pack's recordings of other lengths, none of them a reason to stop working
+	struct {const char* name; size_t start, end;} odd[] = {{"a 1-sample start, a 10-sample end", 1, 10},
+		{"no start", 0, (size_t)-1}, {"no end", (size_t)-1, 0}, {"neither", 0, 0}};
+	for (auto& o : odd) {
+		Pack p = pk;
+		if (o.start != (size_t)-1) p.motorStart.resize(o.start);
+		if (o.end != (size_t)-1) p.motorEnd.resize(o.end);
+		std::vector<std::pair<double, bool>> ev = {{0, true}, {500, false}};
+		double t = 500;
+		for (int k = 0; k < 5; k++) {
+			ev.push_back({t += 3, true});
+			ev.push_back({t += 2, false});
+		}
+		MotorRun r = run_motor(p, ev, t / 1000 + 1.5);
+		bool fine = true;
+		for (float v : r.out)
+			if (!std::isfinite(v) || (fabsf(v) > 32767)) fine = false;
+		printf("%s, five quick stops and starts: finite, inside int16: %s; it stops: %s\n", o.name, ok(fine),
+			ok(silent_after(r, p, 0.5)));
+	}
 }
 
 static void test_output(Engine* e) {
@@ -484,6 +623,7 @@ int main(int argc, char** argv) {
 	test_seek(e);
 	test_joins(e);
 	test_motor(e);
+	test_resume(e);
 	test_output(e);
 	test_place(e);
 	test_two(e);
