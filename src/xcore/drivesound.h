@@ -125,20 +125,19 @@ struct MotorLayer {
 	bool on = false;
 	enum {OFF, START, RUN, END} state = OFF;
 	Seg cur;
-	float gain = 1.0f;		// cur's level against its recording's, and its factor a sample
-	float gainStep = 1.0f;
-	const Pcm* after = nullptr;
-	int afterState = OFF;
-	int afterFrom = 0;		// ...entered at that sample, at that level
+	double gain = 1.0;		// cur's level against its recording's, and its factor a sample
+	double gainStep = 1.0;		// (doubles: a float's step drifts over a long recording)
+	const Pcm* after = nullptr;	// the piece to follow cur, entered at that sample, at that level
+	int afterFrom = 0;
 	float afterGain = 1.0f;
 	void clear();
 	float next();
 	bool idle() const {return (state == OFF) && !on;}
 	float speed(const Pcm* p, int at) const;	// 0 at rest .. 1 at full speed
 private:
-	int cut_from(const Pcm& s, int i) const;
+	int cut_from(const Pcm& s, int i, int reach = 0x7fffffff) const;	// -1: no crossing within reach
 	void splice(const Pcm* to, int st);
-	void play(const Pcm* p, int from, float g);
+	void play(const Pcm* p, int from = 0, float g = 1.0f);
 };
 
 // the disk and the door: a new one cuts what plays or waits from before it (a zero crossing)

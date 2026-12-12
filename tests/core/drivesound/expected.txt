@@ -45,17 +45,19 @@ numbers out of range, inf and nan refused: ok
 no door in the pack: loads, the door silent: ok
 skip() as next() would: ok
 == resume
-a stop cut by a start at 50 ms: the start entered at 111 ms: ok; the same speed: ok; no step: ok; no louder: ok
-a stop cut by a start at 150 ms: the start entered at 82 ms: ok; the same speed: ok; no step: ok; no louder: ok
-a stop cut by a start at 245 ms: the start entered at 54 ms: ok; the same speed: ok; no step: ok; no louder: ok
-a stop cut by a start at 400 ms: the start entered at 10 ms: ok; the same speed: ok; no step: ok; no louder: ok
-a start cut by a stop at 30 ms: the end entered at 330 ms: ok; the same speed: ok; no step: ok; no louder: ok; it stops: ok
-a start cut by a stop at 60 ms: the end entered at 224 ms: ok; the same speed: ok; no step: ok; no louder: ok; it stops: ok
-a start cut by a stop at 90 ms: the end entered at 121 ms: ok; the same speed: ok; no step: ok; no louder: ok; it stops: ok
-five times on 90 ms, off 550 ms: 5 joins; from rest 6, from full speed 1; the same speed: ok; no step: ok; no louder: ok; it stops: ok
-five times on 60 ms, off 245 ms: 10 joins; from rest 1, from full speed 1; the same speed: ok; no step: ok; no louder: ok; it stops: ok
+a stop cut by a start at 50 ms: the start entered at 111 ms: ok; the same speed: ok; no step: ok; as loud: ok; into the loop at its own level, no step: ok
+a stop cut by a start at 150 ms: the start entered at 82 ms: ok; the same speed: ok; no step: ok; as loud: ok; into the loop at its own level, no step: ok
+a stop cut by a start at 245 ms: the start entered at 54 ms: ok; the same speed: ok; no step: ok; as loud: ok; into the loop at its own level, no step: ok
+a stop cut by a start at 400 ms: the start entered at 10 ms: ok; the same speed: ok; no step: ok; as loud: ok; into the loop at its own level, no step: ok
+a start cut by a stop at 30 ms: the end entered at 330 ms: ok; the same speed: ok; no step: ok; as loud: ok; it stops: ok
+a start cut by a stop at 60 ms: the end entered at 224 ms: ok; the same speed: ok; no step: ok; as loud: ok; it stops: ok
+a start cut by a stop at 90 ms: the end entered at 121 ms: ok; the same speed: ok; no step: ok; as loud: ok; it stops: ok
+five times on 90 ms, off 550 ms: 5 joins; from rest 6, from full speed 1; the same speed: ok; no step: ok; as loud: ok; into the loop: ok; it stops: ok
+five times on 60 ms, off 245 ms: 10 joins; from rest 1, from full speed 1; the same speed: ok; no step: ok; as loud: ok; into the loop: ok; it stops: ok
 a start silent where it is entered: under its own level after it: ok
-a 1-sample start, a 10-sample end, five quick stops and starts: finite, inside int16: ok; every stop heard: ok; it stops: ok
+an end with an offset, cut into at 60 ms: entered at 224 ms; the same speed: ok
+a 30 s start, entered 5 s in: ok; as loud: ok; into the loop at its own level, no step: ok
+a 1-sample start, a 10-sample end, five quick stops and starts: finite, inside int16: ok; every stop heard: n/a (an end under 100 ms); it stops: ok
 no start, five quick stops and starts: finite, inside int16: ok; every stop heard: ok; it stops: ok
-no end, five quick stops and starts: finite, inside int16: ok; every stop heard: ok; it stops: ok
-neither, five quick stops and starts: finite, inside int16: ok; every stop heard: ok; it stops: ok
+no end, five quick stops and starts: finite, inside int16: ok; every stop heard: n/a (an end under 100 ms); it stops: ok
+neither, five quick stops and starts: finite, inside int16: ok; every stop heard: n/a (an end under 100 ms); it stops: ok
