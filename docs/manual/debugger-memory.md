@@ -78,7 +78,7 @@ offered as you type (see
 
 ### Editing
 
-```{index} DUMP panel; editing, Allow ROM wr
+```{index} DUMP panel; editing, Allow ROM writes
 ```
 
 Click a byte and type its new value, two hex digits: it is written, and the cursor goes on to
@@ -91,7 +91,7 @@ G as Go to address, click a byte first.
 The new value goes into the byte the dump shows. RAM is always written. Memory the machine
 itself cannot write is protected: ROM, divMMC's ROM and its page 3 under MAPRAM, and on the
 Next its alternate ROM and the Multiface's ROM. You can write such a byte only with
-**Allow ROM wr** ticked in the {icon}`settings` **Options** menu of the **Disasm** panel. A
+**Allow ROM writes** ticked in the {icon}`settings` **Options** menu of the **Disasm** panel. A
 cartridge is never written.
 
 ### CPU, RAM, ROM and DIV
@@ -232,7 +232,7 @@ selected, the window opens with the block's start and end filled in.
 | **Xor** | the old byte XOR the pattern |
 
 {icon}`fill` **Fill** writes the memory the CPU sees and closes the window. ROM is written
-only with **Allow ROM wr** ticked.
+only with **Allow ROM writes** ticked.
 
 ## Memory Sprite Scanner
 
@@ -313,7 +313,7 @@ page for the rest - and **Length** and **End** show how far the file reaches. If
 would run past the end of the memory, it is moved down to end there. A file that is too
 long for that memory is not loaded at all. A file loaded into **CPU** can be up to FF00
 bytes long. {icon}`ok-apply` **OK** writes the file. It writes into ROM, divMMC ROM, Alt
-ROM, Multiface ROM and a cartridge only with **Allow ROM wr** ticked.
+ROM, Multiface ROM and a cartridge only with **Allow ROM writes** ticked.
 
 ## Example: find where the score is kept
 

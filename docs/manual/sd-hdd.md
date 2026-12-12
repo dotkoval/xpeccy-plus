@@ -100,7 +100,7 @@ and written back.
   folder is not opened, and the message **folder too big for a disk** says so.
 - These are left out: files of 4 GB and over, folders more than 16 levels deep, entries
   past 65536 in one folder, and anything past 200000 entries in all. If something was left
-  out, the message **folder: not all of it fits** says so.
+  out, the message **folder only partly fits** says so.
 - A link to a folder (a junction on Windows) is followed once. A link that leads back into
   the folder, or to a place already shown, is left out. A Windows shortcut (`.lnk`) is a
   file like any other. Files your system hides are left out.

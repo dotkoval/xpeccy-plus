@@ -105,9 +105,9 @@ a Kempston mouse, or runs a machine of its own, your machine takes the host's se
 the session. They are never saved: your own settings of that machine stay as they were.
 
 The same build on both sides plays best. A build that emulates the machine in another way,
-say one a day newer, can still join: both sides say **plays on another build** and its
-version, and so does the light's tooltip. The machines may then drift apart now and then;
-the host's goes to the guest again (a resync), and the status bar says the builds differ. Neither is what the session leaves in its
+say one a day newer, can still join: both sides say **runs a different build** and its
+version, and the light's tooltip says **Another build**. The machines may then drift apart now and then;
+the host's goes to the guest again (a resync), and the status bar says **Back in sync**. Neither is what the session leaves in its
 CMOS or clock memory: yours is read again at the next switch of machine. While the session lasts, the host's
 settings for fast tape loading and the processor clock are used too; yours come back when
 it ends.
@@ -135,8 +135,8 @@ explained in [How netplay keeps machines together](netplay-inside.md).
 ```{index} Netplay; host's machine, Netplay; held by the host
 ```
 
-The machine is the host's. On a guest, opening a file, a reset, the tape's buttons, pokes,
-**Fast** and the Debugger are refused with **The machine is the host's** in the status bar,
+Only the host controls the machine. On a guest, opening a file, a reset, the tape's buttons, pokes,
+**Fast** and the Debugger are refused with **Only the host can do that** in the status bar,
 and the **Machine** page of Options is grayed out. What the host does reaches everyone: when
 the host opens a file, resets or changes the clock, the machine goes to the guests again.
 
@@ -158,9 +158,9 @@ What a player's or a navigator's **Pause** does is the host's choice, **Guests' 
   leaving it for ten seconds. The guest sees the answer in its status bar. A guest turned down
   asks again only half a minute later. The guest given the pause goes on with its **Pause**;
   for the others, only the host does.
-- **Off** - only the host pauses; a guest's **Pause** says **Pause is the host's**.
+- **Off** - only the host pauses; a guest's **Pause** says **Only the host can pause**.
 
-An observer's **Pause** says **Pause is the host's**. The host sets **Guests' Pause** in the
+An observer's **Pause** says **Only the host can pause**. The host sets **Guests' Pause** in the
 **Host** window, on the [Network page](options-network.md), and during a session in the
 **Netplay** menu, where a change reaches the guests at once.
 
@@ -297,23 +297,23 @@ Xpeccy+ first tries a direct path between the two computers, through both router
 works for most home networks. Where it does not, the link goes through the server's relay.
 When neither works, the window or the status bar says why:
 
-- **No UDP gets out of this network** - the network lets no game traffic out, as some
+- **This network blocks UDP** - the network lets no game traffic out, as some
   office and hotel networks do. Try another network.
-- **No direct path between the two networks, and the server has no relay** - both routers
+- **Could not connect directly, and the server has no relay** - both routers
   are of a kind that blocks direct paths. A server with a relay links them.
-- **The server's relay is over its limit for today** - the relay serves a set amount a day.
+- **The server's relay hit its daily limit** - the relay serves a set amount a day.
   Try again tomorrow, or on another server.
 - **The password does not match** - a window says **Wrong password**. Check it with the host.
 - **The host refused**, **The host did not answer** - the host clicked **Refuse**, or did
   not answer in two minutes.
 - **The session is full** - it has as many people in it as it takes.
-- **No slot is free; join as an observer** - all four slots are taken, the host's among them.
-- **The host runs an older Xpeccy+ ...**, **The host runs Xpeccy+ ..., a newer netplay** -
+- **No slot is free. Join as an observer** - all four slots are taken, the host's among them.
+- **The host runs an older Xpeccy+ ...**, **The host runs Xpeccy+ ... with a newer netplay** -
   one side's Xpeccy+ is from before netplay told builds apart by what they do; it plays only
-  with its own build. Update it.
-- **... netplay changed between them** - the two versions, both named, talk different
-  netplay. Take the same build.
-- **The host's machine differs: ...** with **It could not be had here: ...** - what differs
+  with the same build. Update it.
+- **... Their netplay versions differ** - the two versions, both named, talk different
+  netplay. Use the same build.
+- **The host's machine differs: ...** with **It cannot run here: ...** - what differs
   is named, and what is missing here, say **ROM 0 (name) is not in your ROM folder**: copy
   that file into your ROM folder, then join again.
 - **The session is gone** - the host left, or the session was taken off the list.

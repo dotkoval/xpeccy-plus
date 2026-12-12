@@ -93,7 +93,7 @@ there, if the CPU can see that memory now.
 ![The Heat Map window](images/dbg-heatmap-window.png)
 
 **Tools > Heat Map**, or the {icon}`display` **Show in its own window** button, moves the
-panel out of the Debugger into a window of its own, **Heat Map**. To put the panel back,
+panel out of the Debugger into a separate window, **Heat Map**. To put the panel back,
 choose the same command or click the button again, or close the window. While the panel is
 out, its tab in the Debugger says so and has a **Bring it back** button.
 

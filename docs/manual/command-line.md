@@ -37,7 +37,7 @@ The command line is read from left to right, and an option acts on the files aft
 A tape or a disk named here is run, as if **Run opened media** were chosen on the
 **File types** page of **Options**. If **Mount opened media** is chosen there, the tape or
 disk is only mounted. The command line never asks which one you want, even if
-**Ask: run or mount** is chosen. Two options override this for one start:
+**Ask to run or mount** is chosen. Two options override this for one start:
 
 - `--autostart` - run the files named here, whatever **Options** says;
 - `--no-autostart` - only mount them.

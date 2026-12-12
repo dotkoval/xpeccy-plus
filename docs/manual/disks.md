@@ -149,7 +149,7 @@ status bar, which opens that drive's tab. In the picture, drive A holds Fire 'n 
   **Fast disk access** beside them is the same switch as in the **Media** menu.
 - **The line under the tabs** - the file in the drive (its arrow lists the other disks of
   its set), then buttons to {icon}`fileopen` open a disk image, {icon}`doc-new` insert a
-  new disk, {icon}`floppy` save the changes to the disk's own file, {icon}`save-as` save the
+  new disk, {icon}`floppy` save changes to the disk image, {icon}`save-as` save the
   disk to a new file, {icon}`tape-eject` eject it, and on a Beta Disk machine
   {icon}`fdd-door` open or shut its door, then {icon}`tape-prev` the previous
   and {icon}`tape-next` the next disk of the set (gray if the disk has none), and the
@@ -158,7 +158,7 @@ status bar, which opens that drive's tab. In the picture, drive A holds Fire 'n 
   **SecLen** (length in sectors), **Trk** and **Sec** (where the file begins). A +3DOS disk
   has columns of its own (see below). Any other disk shows no catalog. If a +3 disk starts
   its own loader and has no +3DOS directory, as copy-protected games are made, the line at
-  the bottom says so: **+3 boot disk, no +3DOS catalog: it starts from the Loader**.
+  the bottom says so: **+3 boot disk, no +3DOS catalog. Start it from the Loader**.
 - **The line at the bottom** - the disk's label, how many files and deleted files it has,
   free sectors, and **modified** if it has unsaved changes. While the drive's motor runs,
   **Head on track** shows where the head is, and the file under it is shown in bold.
