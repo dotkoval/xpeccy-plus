@@ -54,7 +54,8 @@ a start cut by a stop at 60 ms: the end entered at 224 ms: ok; the same speed: o
 a start cut by a stop at 90 ms: the end entered at 121 ms: ok; the same speed: ok; no step: ok; no louder: ok; it stops: ok
 five times on 90 ms, off 550 ms: 5 joins; from rest 6, from full speed 1; the same speed: ok; no step: ok; no louder: ok; it stops: ok
 five times on 60 ms, off 245 ms: 10 joins; from rest 1, from full speed 1; the same speed: ok; no step: ok; no louder: ok; it stops: ok
-a 1-sample start, a 10-sample end, five quick stops and starts: finite, inside int16: ok; it stops: ok
-no start, five quick stops and starts: finite, inside int16: ok; it stops: ok
-no end, five quick stops and starts: finite, inside int16: ok; it stops: ok
-neither, five quick stops and starts: finite, inside int16: ok; it stops: ok
+a start silent where it is entered: under its own level after it: ok
+a 1-sample start, a 10-sample end, five quick stops and starts: finite, inside int16: ok; every stop heard: ok; it stops: ok
+no start, five quick stops and starts: finite, inside int16: ok; every stop heard: ok; it stops: ok
+no end, five quick stops and starts: finite, inside int16: ok; every stop heard: ok; it stops: ok
+neither, five quick stops and starts: finite, inside int16: ok; every stop heard: ok; it stops: ok

@@ -299,7 +299,9 @@ static void judge_joins(const Pack& pk, const MotorRun& r, int own, bool* speed,
 		for (size_t k = j.i - 2; k <= j.i + 2; k++)
 			if (fabsf(r.out[k] - r.out[k - 1]) > own + 2) *step = false;
 		double before = out_rms(r.out, (long long)j.i - w, (long long)j.i);
-		double after = out_rms(r.out, (long long)j.i, (long long)j.i + w);
+		size_t a = j.i;		// from where it is heard: a silence it comes in on is skipped
+		while ((a + 1 < r.out.size()) && (a < j.i + 4 * w) && (r.out[a] == 0)) a++;
+		double after = out_rms(r.out, (long long)a, (long long)a + w);
 		if (after > before * 1.41 + 1) *level = false;
 	}
 }
@@ -354,6 +356,25 @@ static void test_resume(Engine* e) {
 		printf("five times %s: %i joins; from rest %i, from full speed %i; the same speed: %s; no step: %s; no louder: %s; it stops: %s\n",
 			rn.name, (int)r.joins.size(), r.fromRest, r.fromFull, ok(speed), ok(step), ok(level), ok(silent_after(r, pk, 0.5)));
 	}
+	// a start silent for 20 ms where it is entered: it comes in under its own level after it
+	{
+		Pack p = pk;
+		long long a = (long long)(0.050 * pk.rate), b = (long long)(0.075 * pk.rate);
+		std::fill(p.motorStart.begin() + a, p.motorStart.begin() + b, (int16_t)0);
+		MotorRun r = run_motor(p, {{0, true}, {1500, false}, {1745, true}, {3000, false}}, 4);
+		bool under = (r.joins.size() == 1) && (r.joins[0].to == &p.motorStart);
+		if (under) {
+			const MotorRun::Join& j = r.joins[0];
+			size_t k = j.i;
+			while ((k < r.out.size()) && (r.out[k] == 0)) k++;
+			int w = pk.rate / 100, at = j.at + (int)(k - j.i);
+			double heard = out_rms(r.out, (long long)k, (long long)k + w);
+			double rec = 0;
+			for (int i = at; (i < at + w) && (i < (int)p.motorStart.size()); i++) rec += (double)p.motorStart[i] * p.motorStart[i];
+			under = (j.at >= a) && (j.at < b) && (heard < 0.5 * sqrt(rec / w));
+		}
+		printf("a start silent where it is entered: under its own level after it: %s\n", ok(under));
+	}
 	// a folder pack's recordings of other lengths, none of them a reason to stop working
 	struct {const char* name; size_t start, end;} odd[] = {{"a 1-sample start, a 10-sample end", 1, 10},
 		{"no start", 0, (size_t)-1}, {"no end", (size_t)-1, 0}, {"neither", 0, 0}};
@@ -361,8 +382,11 @@ static void test_resume(Engine* e) {
 		Pack p = pk;
 		if (o.start != (size_t)-1) p.motorStart.resize(o.start);
 		if (o.end != (size_t)-1) p.motorEnd.resize(o.end);
-		std::vector<std::pair<double, bool>> ev = {{0, true}, {500, false}};
-		double t = 500;
+		// and a start that a stop catches before the run-down it cuts has got to its crossing
+		std::vector<std::pair<double, bool>> ev = {{0, true}, {500, false}, {530, true}, {530.03, false}};
+		double t = 1000;
+		ev.push_back({t, true});
+		ev.push_back({t += 500, false});
 		for (int k = 0; k < 5; k++) {
 			ev.push_back({t += 3, true});
 			ev.push_back({t += 2, false});
@@ -371,8 +395,18 @@ static void test_resume(Engine* e) {
 		bool fine = true;
 		for (float v : r.out)
 			if (!std::isfinite(v) || (fabsf(v) > 32767)) fine = false;
-		printf("%s, five quick stops and starts: finite, inside int16: %s; it stops: %s\n", o.name, ok(fine),
-			ok(silent_after(r, p, 0.5)));
+		// with an end of 100 ms or more, every stop is heard running down 20..60 ms after it
+		bool heard = true;
+		for (const auto& x : ev) {
+			if (x.second || ((int)p.motorEnd.size() < p.rate / 10)) continue;
+			bool any = false;
+			long long i0 = (long long)((x.first + 20) * p.rate / 1000), i1 = (long long)((x.first + 60) * p.rate / 1000);
+			for (long long i = i0; (i < i1) && (i < (long long)r.out.size()); i++)
+				if (r.out[i] != 0) any = true;
+			if (!any) heard = false;
+		}
+		printf("%s, five quick stops and starts: finite, inside int16: %s; every stop heard: %s; it stops: %s\n", o.name,
+			ok(fine), ok(heard), ok(silent_after(r, p, 0.5)));
 	}
 }
 

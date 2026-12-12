@@ -541,6 +541,7 @@ void MotorLayer::splice(const Pcm* to, int st) {
 		int w = std::max(1, pk->rate / 100);
 		float was = rms(*cur.p, cur.end - w, cur.end) * std::min(1.0f, gain * powf(gainStep, (float)(cur.end - cur.pos)));
 		float own = rms(*to, from, from + w);
+		if (own <= 0) own = rms(*to, from, n);		// silence there: the rest of it
 		if (own > 0) g = std::min(1.0f, was / own);
 	}
 	after = to;
@@ -566,9 +567,10 @@ float MotorLayer::next() {
 			continue;
 		}
 		if ((state == START) || (state == RUN)) {
-			if (!on) {
-				state = OFF;
-				return 0;
+			if (!on) {			// a start over (or none) and the motor off: it runs down
+				play(&pk->motorEnd, 0, 1.0f);
+				state = END;
+				continue;
 			}
 			play(&pk->motorLoop, 0, 1.0f);
 			state = RUN;
