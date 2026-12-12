@@ -501,13 +501,13 @@ void MainWin::xkey_press(int xkey, bool cmd, QKeyEvent* ev) {
 				break;
 			case XCUT_SMALLTEXT:
 				smallTextSet(!conf.vid.smallText);
-				setMessage(conf.vid.smallText ? " crisp text " : " small text as drawn ");
+				setMessage(conf.vid.smallText ? " crisp text " : " crisp text off ");
 				break;
 			case XCUT_MOUSE:
 				if (grabMice) {
 					mouseGrabOff();
 				} else if (!np_sync_mouse_mine()) {
-					setMessage(" Netplay: the mouse is another player's ");
+					setMessage(" Netplay: another player has the mouse ");
 				} else {
 					mouseGrabOn();
 				}

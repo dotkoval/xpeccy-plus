@@ -450,7 +450,7 @@ void MainWin::divToggle(bool ask) {
 		if (on && ((comp->dif->cfg != DIF_NONE) || (comp->ide->cfg != IDE_NONE)))
 			text += "\nFloppy drives and hard disk are disabled while divMMC is on.";
 		if (on && comp->zc->on)
-			text += "\nThe Z-Controller is removed: one SD card board at a time.";
+			text += "\nThe Z-Controller is removed. Only one SD card board fits.";
 		QMessageBox box(QMessageBox::Question, on ? "Switch divMMC on" : "Switch divMMC off",
 			text, QMessageBox::NoButton, this);
 		QPushButton* go = box.addButton(on ? "Switch On" : "Switch Off", QMessageBox::AcceptRole);
@@ -516,8 +516,8 @@ void MainWin::esxCheck() {
 	// that release in the EEPROM would start from this card: card 1, or card 2 for a
 	// release that looks there too
 	bool flash = (other == 0) || div_esx_checks_sys(sys[other]);
-	QString what = QString("Card %0 has the system files of esxDOS %1; the EEPROM has esxDOS %2. esxDOS starts only "
-		"when both are the same release.\n\n")
+	QString what = QString("Card %0 has esxDOS %1 system files, but the EEPROM has esxDOS %2. esxDOS starts only when "
+		"both are the same release.\n\n")
 		.arg(other + 1).arg(sys[other].c_str()).arg(chip.c_str());
 	what += flash
 		? QString("Write esxDOS %0 to the EEPROM in Options (divMMC, Firmware), or make the card again "
@@ -535,7 +535,7 @@ void MainWin::folderAsk() {
 	static bool asking = false;
 	if (asking) return;
 	if (vfat_pin_news(conf.zx->sdc->vfat))
-		setMessage(" saves lost on reset: put the game on the card ", 8.0);
+		setMessage(" put the game on the card to keep saves ", 8.0);
 	if (xm_next_wants_card()) nextCard(true);
 	vFat* vf = fold_waiting(conf.zx);
 	if (!vf) return;
@@ -547,7 +547,7 @@ void MainWin::folderAsk() {
 		"With Read/write, what it saves, changes or deletes there changes the real files in the "
 		"folder, and a deleted file %1. Keep a copy of anything you cannot afford to lose.\n\n"
 		"With Read-only, what the machine writes stays in memory until the folder is mounted "
-		"again. You can change this in Options (Emulation, Folder as a disk): Read-only applies at "
+		"again. You can change this in Options (Emulation, Folder as a disk). Read-only applies at "
 		"once, Read/write at the next Hard Reset.")
 		.arg(QDir::toNativeSeparators(QString::fromUtf8(vf->root ? vf->root : "")))
 		.arg(conf.fold.trash ? "goes to the trash" : "is deleted permanently"), QMessageBox::NoButton, this);
@@ -696,7 +696,7 @@ void MainWin::cardEjectKey() {
 	}
 	cardEject(card);
 	// the Next's own card goes back in
-	setMessage(sd_card(comp, card)->image ? " own card back in " : " card ejected ");
+	setMessage(sd_card(comp, card)->image ? " ZX Next card back in " : " card ejected ");
 }
 
 // what a refresh brought in, or why some of it was not done
@@ -844,7 +844,7 @@ static QString esx_ask_release(QWidget* parent) {
 	QComboBox* box = new QComboBox;
 	for (int i = 0; div_esx_releases[i]; i++)
 		box->addItem(QString("esxDOS %0").arg(div_esx_releases[i]), QString(div_esx_releases[i]));
-	sheet.field("Release", box, "The EEPROM has none of them: write the same one to it in Options");
+	sheet.field("Release", box, "The EEPROM has none of these. Write this one to it in Options");
 	QVBoxLayout* lay = new QVBoxLayout(&dlg);
 	lay->addWidget(sheet.body);
 	QDialogButtonBox* bbox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);

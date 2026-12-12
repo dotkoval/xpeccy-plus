@@ -182,7 +182,7 @@ stop it between blocks</string>
            <property name="toolTip">
             <string>When the tape ends, Play or the next load starts
 it again, or it moves on to the next tape of a set.
-Off: the tape stays at the end</string>
+If off, the tape stays at the end</string>
            </property>
            <property name="text">
             <string>Rewind at end</string>
@@ -569,7 +569,7 @@ Off: the tape stays at the end</string>
         </size>
        </property>
        <property name="toolTip">
-        <string>Autoreverse: at its end, a tape goes on to the next of its set</string>
+        <string>Autoreverse: at the end, go on to the next tape of the set</string>
        </property>
        <property name="checkable">
         <bool>true</bool>

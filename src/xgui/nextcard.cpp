@@ -128,10 +128,10 @@ xNextCard::xNextCard(QWidget* p, bool asked):QDialog(p) {
 		start.clear();
 	}
 	if (start.isEmpty()) start = sn_default_path(false);
-	QLabel* intro = new QLabel(QString("The Next starts from an SD card with System/Next on it: its ROMs, NextZXOS and the "
-		"programs that come with it. It is not part of Xpeccy+. Here a card is made from the "
-		"official release, unchanged: its archive in the emulator's folder, or downloaded from "
-		"<a href=\"%0\">%1</a>.").arg(sn_repo_url()).arg(QString(sn_repo_url()).remove("https://")));
+	QLabel* intro = new QLabel(QString("The Next starts from an SD card with System/Next, which holds its ROMs, NextZXOS and its "
+		"programs. It is not part of Xpeccy+. A card is made here from the unchanged official "
+		"release, from its archive in the emulator's folder or downloaded from <a "
+		"href=\"%0\">%1</a>.").arg(sn_repo_url()).arg(QString(sn_repo_url()).remove("https://")));
 	intro->setWordWrap(true);
 	intro->setTextInteractionFlags(Qt::TextBrowserInteraction);
 	intro->setOpenExternalLinks(true);
@@ -273,8 +273,8 @@ void xNextCard::check() {
 		say = "Say where the card is, or where to make one.";
 	} else if (inf.exists() && sn_card_ok(at)) {
 		kind = NC_HAVE;
-		say = inf.isDir() ? "<b>Found</b> a card with System/Next: the Next starts from it."
-			: "<b>Found</b> an image with System/Next: the Next starts from it.";
+		say = inf.isDir() ? "<b>Found</b> a card with System/Next. The Next starts from it."
+			: "<b>Found</b> an image with System/Next. The Next starts from it.";
 	} else if (inf.isDir()) {
 		if (QDir(at).isEmpty()) {
 			kind = NC_FOLDER;
@@ -284,8 +284,8 @@ void xNextCard::check() {
 				"or make the card in <a href=\"next-sd\">next-sd inside it</a>.";
 		}
 	} else if (inf.exists()) {
-		say = "This file has no System/Next on it: the Next cannot start from it. "
-			"Pick another, or type a new name ending in .img.";
+		say = "This file has no System/Next, so the Next cannot start from it. Pick another, or type a "
+			"new name ending in .img.";
 	} else if (at.endsWith(".img", Qt::CaseInsensitive)) {
 		kind = NC_IMAGE;
 		say = "<b>New card</b>: an image is made here, with the release and size below.";
@@ -463,7 +463,7 @@ void xNextCard::place() {
 			return;
 		}
 		if (sum != rel.treeSha) {
-			fail(QString("The files do not match System/Next %0: the archive is damaged or changed").arg(rel.release));
+			fail(QString("The files do not match System/Next %0. The archive is damaged or changed").arg(rel.release));
 			return;
 		}
 		dropArchive = false;
@@ -509,7 +509,7 @@ void xNextCard::fail(const QString& msg) {
 	if (dropArchive) {		// downloaded and bad: the next try downloads it again
 		QFile::remove(archive);
 		dropArchive = false;
-		more = "<br><br>The downloaded archive was deleted: Create Card downloads it again.";
+		more = "<br><br>The downloaded archive was deleted. Create Card downloads it again.";
 		rels = sn_releases();
 		fillReleases();
 	}
@@ -550,7 +550,8 @@ bool next_system_download(QWidget* parent) {
 	if (rel.release.isEmpty() || !conf.path.nextSystem.empty() || !dl_available(&why)) return false;
 	QMessageBox ask(QMessageBox::Question, "System/Next",
 		QString("NEX and SNX files start from NextZXOS, which comes with System/Next. It is not part of "
-			"Xpeccy+: it is downloaded from GitLab once, about %0.\n\nDownload System/Next %1 now?")
+			"Xpeccy+. It is downloaded from GitLab once, about %0.\n\n"
+			"Download System/Next %1 now?")
 			.arg(nc_size_name(rel.bytes)).arg(rel.release),
 		QMessageBox::Yes | QMessageBox::No, parent);
 	ask.button(QMessageBox::Yes)->setText("Download");

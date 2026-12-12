@@ -477,7 +477,7 @@ npIce parse_ice(const QJsonObject& o) {
 	}
 	if (ice.turn.empty()) {
 		const std::string why = str(o, "relay");
-		if (why == "limit") ice.relayWhy = "The server's relay is over its limit for today";
+		if (why == "limit") ice.relayWhy = "The server's relay hit its daily limit";
 		else if (why == "error") ice.relayWhy = "The server's relay did not answer";
 		else ice.relayWhy = "The server has no relay";
 	}
@@ -712,7 +712,7 @@ void end_peer(int id, const std::string& why, const char* told, int kind) {
 				patch_players();
 			}
 			// off the server's list (announcing it again failed): with no guest left, it is over
-			if (s.unlisted && s.peers.empty()) end_session("The session is off the server's list");
+			if (s.unlisted && s.peers.empty()) end_session("The session is no longer listed");
 		} else {
 			if (wasUp) xlog(XLG_NET, XLL_WARN, "netplay: the link to the host ended (%s): %s", gone_word(kind), why.c_str());
 			end_session(why, kind);
@@ -742,16 +742,16 @@ void on_juice_state(juice_agent_t*, juice_state_t state, void* user) {
 			std::string why;
 			const bool relay = !s.ice.turn.empty();
 			if (!p->connected && !has_candidate(p->localDesc, "srflx") && !has_candidate(p->localDesc, "relay")) {
-				why = "No UDP gets out of this network";
+				why = "This network blocks UDP";
 			} else if (p->connected) {
 				xlog(XLG_NET, XLL_WARN, "netplay: link %i: the network path broke", p->id);
 				why = NP_WHY_LOST;
 			} else if (!relay) {
 				std::string rw = s.ice.relayWhy.empty() ? std::string("no relay") : s.ice.relayWhy;
 				rw[0] = (char)tolower((unsigned char)rw[0]);
-				why = "No direct path between the two networks, and " + rw;
+				why = "Could not connect directly, and " + rw;
 			} else {
-				why = "No path between the two networks, direct or through the relay";
+				why = "Could not connect directly or through the relay";
 			}
 			end_peer(id, why, nullptr, NP_GONE_LOST);
 		}
@@ -865,7 +865,7 @@ void on_juice_recv(juice_agent_t*, const char* data, size_t size, void* user) {
 					"Joined the session");
 			}
 		}
-		if (!p->chan.input(plain, (size_t)n, t)) end_peer(id, "It broke the protocol", "protocol");
+		if (!p->chan.input(plain, (size_t)n, t)) end_peer(id, "Protocol error", "protocol");
 	});
 }
 
@@ -1068,7 +1068,7 @@ void host_announce(bool again) {
 				npSession& s = M().s;
 				// the first lobby did not take it: the second, once, before any guest
 				if (!again && !s.hc.fallback.empty() && (s.server != s.hc.fallback)) {
-					note("The server did not take the session (" + why + "); trying the second one");
+					note("The server did not take the session (" + why + "). Trying the second one");
 					s.server = s.hc.fallback;
 					host_announce(false);
 					return;
@@ -1078,7 +1078,7 @@ void host_announce(bool again) {
 				// the guests in keep their links; only new ones cannot find the session
 				if (again && linked) {
 					M().s.unlisted = true;
-					note("The session is off the server's list (" + why + "); it ends when the last guest leaves");
+					note("The session is no longer listed (" + why + "). It ends when the last guest leaves");
 				} else {
 					end_session(why);
 				}
@@ -1170,9 +1170,9 @@ void host_poll(unsigned gen, std::string server, std::string sid, std::string to
 			// the server lost the list (a restart): announced again, under a new id
 			post_for(gen, []() {
 				npSession& s = M().s;
-				note("The server lost the session; announcing it again");
+				note("The server lost the session. Announcing it again");
 				// the requests were for the old id: those guests have to ask again
-				if (!s.requests.empty()) note("The guests waiting have to ask again");
+				if (!s.requests.empty()) note("Waiting guests have to ask again");
 				s.requests.clear();
 				s.sid.clear();
 				s.token.clear();
@@ -1211,8 +1211,8 @@ void guest_poll(unsigned gen, std::string server, std::string join, std::string 
 					else if (reason == "gone") why = "The session is gone";
 					else if (reason == "full") why = "The session is full";
 					else if (reason == "password") why = NP_WHY_PASSWORD;
-					else if (reason == "no relay") why = "The host could not hide behind the relay";
-					else if (reason == "late") why = "The request ran out of time";
+					else if (reason == "no relay") why = "The host could not use the relay";
+					else if (reason == "late") why = "The request timed out";
 					else if (reason == "busy") why = "The host has too many guests waiting";
 					end_session(why);
 					return;
@@ -1295,7 +1295,7 @@ void tick() {
 				ends.push_back({p->id, p->bad ? NP_WHY_PASSWORD : "The other side does not answer"});
 			}
 		} else if (!p->connected && p->gathered && (s.role == NP_ROLE_HOST || p->answered)) {
-			if (t - p->created > 45000000) ends.push_back({p->id, "No path found in time"});
+			if (t - p->created > 45000000) ends.push_back({p->id, "Connection timed out"});
 		}
 		if (p->up) {
 			p->chan.tick(t);
@@ -1401,7 +1401,7 @@ void np_join(const npJoinConf& conf) {
 				s.psk = key;
 				npPeer* p = make_peer(NP_HOST_ID, "Host");
 				if (!p || juice_gather_candidates(p->agent) < 0) {
-					end_session("Netplay cannot start a link here");
+					end_session("Could not start a connection");
 					return;
 				}
 				M().poller.post([g = s.gen, server = s.server, join, token, cancel = s.cancel]() {
@@ -1433,7 +1433,7 @@ void np_answer(const std::string& join, bool accept) {
 		const bool full = (s.peers.size() + 1 >= (size_t)s.hc.maxPlayers) || (s.peers.size() >= NP_MAX_PEERS);
 		if (!accept || full) {
 			send_answer(join, false, accept ? "full" : "refused", 0);
-			if (accept) note(q.info.name + " was turned away: the session is full");
+			if (accept) note(q.info.name + " was turned away. The session is full");
 			return;
 		}
 		std::string d = q.desc;
@@ -1451,14 +1451,14 @@ void np_answer(const std::string& join, bool accept) {
 		npPeer* p = make_peer(id, q.info.name);
 		if (!p) {
 			send_answer(join, false, "refused", 0);
-			note("Netplay cannot start a link here");
+			note("Could not start a connection");
 			return;
 		}
 		p->join = join;
 		p->app = q.info.app;
 		if (juice_set_remote_description(p->agent, d.c_str()) < 0 || juice_gather_candidates(p->agent) < 0) {
 			send_answer(join, false, "refused", 0);
-			end_peer(id, "its description was not understood", nullptr);
+			end_peer(id, "their request was broken", nullptr);
 		}
 	});
 }

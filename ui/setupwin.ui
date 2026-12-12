@@ -380,9 +380,9 @@ switches to it when the settings are applied</string>
                   <item>
                    <widget class="xSlider" name="sldSpeed">
                     <property name="toolTip">
-                     <string>Speeds up the CPU; the frame rate stays
+                     <string>Speeds up the CPU. The frame rate stays
 the same. Not saved. Above 14 MHz timing
-may be off: no real machine ran that fast</string>
+may be off. No real machine ran that fast</string>
                     </property>
                     <property name="maximum">
                      <number>3</number>
@@ -507,7 +507,7 @@ may be off: no real machine ran that fast</string>
                     <normaloff>:/images/save-as.png</normaloff>:/images/save-as.png</iconset>
                   </property>
                   <property name="toolTip">
-                   <string>Save this configuration as a machine of your own</string>
+                   <string>Save this configuration as a new machine</string>
                   </property>
                   <property name="text">
                    <string>Save machine...</string>
@@ -902,7 +902,7 @@ in none</string>
                <item row="2" column="1">
                 <widget class="QLabel" name="nam_cbFloatBus">
                  <property name="toolTip">
-                  <string>What a read of an unused port returns: the byte
+                  <string>A read of an unused port returns the byte
 the ULA is fetching for the screen, so a program
 can follow the beam. Clones have no such bus,
 only a port #FF that returns the attribute of
@@ -918,7 +918,7 @@ the cell being drawn</string>
                  <item>
                   <widget class="QComboBox" name="cbFloatBus">
                    <property name="toolTip">
-                    <string>What a read of an unused port returns: the byte
+                    <string>A read of an unused port returns the byte
 the ULA is fetching for the screen, so a program
 can follow the beam. Clones have no such bus,
 only a port #FF that returns the attribute of
@@ -1239,7 +1239,7 @@ none - nothing comes back (+2A, +3)</string>
                   </font>
                  </property>
                  <property name="text">
-                  <string>Scorpion ZS 256: an opcode fetch from RAM starts on an even T-state</string>
+                  <string>Opcode fetches from RAM start on an even T-state (Scorpion ZS 256)</string>
                  </property>
                 </widget>
                </item>
@@ -1265,7 +1265,7 @@ none - nothing comes back (+2A, +3)</string>
                   </font>
                  </property>
                  <property name="text">
-                  <string>Profi: its own palette registers</string>
+                  <string>Uses Profi palette registers</string>
                  </property>
                 </widget>
                </item>
@@ -1672,7 +1672,7 @@ Integer scaling, so every pixel is the same size</string>
                     <item>
                      <widget class="QCheckBox" name="cbVSync">
                       <property name="toolTip">
-                       <string>No tearing; a frame rate near the display's is set to it</string>
+                       <string>No tearing. A rate near the display's is matched to it</string>
                       </property>
                       <property name="text">
                        <string>VSync</string>
@@ -1889,7 +1889,7 @@ Integer scaling, so every pixel is the same size</string>
                    <item>
                     <widget class="QCheckBox" name="cbNoflicAhead">
                      <property name="toolTip">
-                      <string>Adaptive modes: run frames ahead to catch flicker as it begins</string>
+                      <string>In adaptive modes, runs ahead to catch flicker as it begins</string>
                      </property>
                      <property name="text">
                       <string>Look ahead</string>
@@ -2159,7 +2159,7 @@ Integer scaling, so every pixel is the same size</string>
                <widget class="QLabel" name="labSndLatName">
                 <property name="toolTip">
                  <string>How much sound is kept buffered ahead of playback.
-Less is more responsive; too little and the sound clicks</string>
+Less is more responsive, but too little makes it click</string>
                 </property>
                 <property name="text">
                  <string>Latency</string>
@@ -2172,7 +2172,7 @@ Less is more responsive; too little and the sound clicks</string>
                  <widget class="xSlider" name="sldSndLatency">
                   <property name="toolTip">
                    <string>How much sound is kept buffered ahead of playback.
-Less is more responsive; too little and the sound clicks</string>
+Less is more responsive, but too little makes it click</string>
                   </property>
                   <property name="singleStep">
                    <number>5</number>
@@ -2207,7 +2207,7 @@ Less is more responsive; too little and the sound clicks</string>
                 <item>
                  <widget class="QCheckBox" name="chkSndLatAuto">
                   <property name="toolTip">
-                   <string>Adjusts the latency itself: raises it when the buffer
+                   <string>Sets the latency itself. Raises it when the buffer
 runs low, lowers it after a long time without clicks</string>
                   </property>
                   <property name="text">
@@ -2330,7 +2330,7 @@ runs low, lowers it after a long time without clicks</string>
                </font>
               </property>
               <property name="text">
-               <string>What opening a tape or a disk does; hold Shift as you open one to choose</string>
+               <string>What opening a tape or a disk does. Hold Shift as you open one to choose</string>
               </property>
              </widget>
             </item>
@@ -2386,7 +2386,7 @@ or disk, like a snapshot that starts on its own</string>
                 <item row="0" column="0">
                  <widget class="QCheckBox" name="cbLowLat">
                   <property name="toolTip">
-                   <string>Shows each frame at once; off is smoother</string>
+                   <string>Shows each frame at once. Off is smoother</string>
                   </property>
                   <property name="text">
                    <string/>
@@ -2406,7 +2406,7 @@ or disk, like a snapshot that starts on its own</string>
                 <item row="0" column="1">
                  <widget class="QLabel" name="labLowLat">
                   <property name="toolTip">
-                   <string>Shows each frame at once; off is smoother</string>
+                   <string>Shows each frame at once. Off is smoother</string>
                   </property>
                   <property name="text">
                    <string>Low latency</string>
@@ -2456,7 +2456,7 @@ or disk, like a snapshot that starts on its own</string>
                    </font>
                   </property>
                   <property name="text">
-                   <string>Frames to run ahead; keys respond sooner</string>
+                   <string>Frames to run ahead. Keys respond sooner</string>
                   </property>
                  </widget>
                 </item>
@@ -2681,7 +2681,7 @@ Tap or hold: a tap switches it, a long press holds it</string>
                 <item row="3" column="1">
                  <widget class="QLabel" name="labFast">
                   <property name="toolTip">
-                   <string>Unlike Fast Forward: no speed limit, no sound</string>
+                   <string>Unlike Fast Forward, no speed limit, no sound</string>
                   </property>
                   <property name="text">
                    <string>Fast Mode, no limit</string>
@@ -3016,8 +3016,8 @@ It shows as many entries as fit</string>
                        <string>Memmap</string>
                       </property>
                       <property name="toolTip">
-                       <string>Memory pages. Always shown: the panel
-is moved by dragging this block's title</string>
+                       <string>Memory pages. Always shown, since the
+panel is moved by dragging its title</string>
                       </property>
                      </widget>
                     </item>
@@ -3366,7 +3366,7 @@ and the ones it skips</string>
                     </property>
                     <property name="toolTip">
                      <string>Constants in the listing.
-Right-click: reset to the style color</string>
+Right-click resets to the style color</string>
                     </property>
                     <property name="text">
                      <string/>
@@ -3457,7 +3457,7 @@ Right-click: reset to the style color</string>
                    </font>
                   </property>
                   <property name="text">
-                   <string>BASIC and TR-DOS variable names in operands: LD HL,(CH_ADD)</string>
+                   <string>Shows BASIC and TR-DOS variables by name: LD HL,(CH_ADD)</string>
                   </property>
                   <property name="wordWrap">
                    <bool>true</bool>
@@ -3479,7 +3479,7 @@ Right-click: reset to the style color</string>
                    </font>
                   </property>
                   <property name="text">
-                   <string>Save session keeps the machine; Load session switches to it</string>
+                   <string>Save session keeps the machine. Load session switches to it</string>
                   </property>
                   <property name="wordWrap">
                    <bool>true</bool>
@@ -3501,7 +3501,7 @@ Right-click: reset to the style color</string>
                    </font>
                   </property>
                   <property name="text">
-                   <string>Save session records the tape and disks; Load session puts them in</string>
+                   <string>Save session records the tape and disks. Load session puts them in</string>
                   </property>
                   <property name="wordWrap">
                    <bool>true</bool>

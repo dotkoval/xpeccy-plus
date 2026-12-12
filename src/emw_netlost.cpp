@@ -456,12 +456,12 @@ void MainWin::netHandsBack(const char* msg) {
 void MainWin::netDrawToggle() {
 	if (!np_sync_guest()) {
 		if (netHostRole == NPRO_OBSERVE) {
-			setMessage(" Netplay: you observe ");
+			setMessage(" Netplay: only players can draw ");
 			return;
 		}
 		const bool on = (netHostRole != NPRO_NAV);
 		netSetHostRole(on ? NPRO_NAV : NPRO_PLAY);
-		setMessage(on ? " Netplay: drawing, your hands off the game " : NET_PLAYING_AGAIN);
+		setMessage(on ? " Netplay: drawing, your controls are off " : NET_PLAYING_AGAIN);
 		return;
 	}
 	netLostState& s = NL();
@@ -478,7 +478,7 @@ void MainWin::netDrawToggle() {
 		return;
 	}
 	if (!me || (me->slot < 0) || (me->role != NPRO_PLAY)) {
-		setMessage(" Netplay: you do not play ");
+		setMessage(" Netplay: only players can draw ");
 		return;
 	}
 	s.drawAsked = net_now();
@@ -486,7 +486,7 @@ void MainWin::netDrawToggle() {
 	np_sync_hands(0);		// what it holds goes up in its slot, at the next frame end
 	if (grabMice) mouseGrabOff();
 	netPenSend(true);
-	setMessage(" Netplay: drawing, your hands off the game ");
+	setMessage(" Netplay: drawing, your controls are off ");
 }
 
 // guest: the host's list against the pen asked for - shown (it draws), taken back by the host,

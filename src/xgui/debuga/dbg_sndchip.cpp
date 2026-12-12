@@ -984,7 +984,7 @@ xSndPanel::xSndPanel(QWidget* p):QWidget(p) {
 	// how the box is drawn, beside the readout that says what it is showing
 	cbFit = new QCheckBox("Fit");
 	cbFit->setToolTip("Centers the wave and scales it to fill the box.\n"
-					"Off: the level as it is, on one fixed scale.");
+					"If off, shows the level as is, on a fixed scale.");
 	cbFit->setChecked(conf.dbg.sndfit);
 	foot->addWidget(cbFit);
 	cbLog = new QCheckBox("Log");
@@ -1123,7 +1123,7 @@ xSndWidget::xSndWidget(QString i, QString t, QWidget* p):xDockWidget(i,t,p) {
 	// tab would still be there and empty, with nothing saying why
 	gone = new QWidget;
 	QVBoxLayout* glay = new QVBoxLayout(gone);
-	QLabel* lab = new QLabel("The sound chips are in a window of their own.");
+	QLabel* lab = new QLabel("The sound chips are in a separate window.");
 	lab->setAlignment(Qt::AlignCenter);
 	lab->setWordWrap(true);
 	QPushButton* btn = new QPushButton("Bring them back");

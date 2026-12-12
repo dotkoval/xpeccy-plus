@@ -208,11 +208,11 @@ static bool legacy_kept(const QString& file) {
 }
 
 QString look_legacy_tip() {
-	return QCoreApplication::translate("Display", "Deprecated: to be removed in a coming release. The CRT looks replace it.");
+	return QCoreApplication::translate("Display", "This look will be removed in a future release. Use a CRT look instead.");
 }
 
 QString look_flat_tip() {
-	return QCoreApplication::translate("Display", "No curvature or rounded corners in any look. Changing either in a look turns this off");
+	return QCoreApplication::translate("Display", "Removes curvature and rounded corners. Changing either in a look turns this off");
 }
 
 static bool lookOld = false;
@@ -226,7 +226,7 @@ bool look_old() {
 }
 
 QString look_old_bezel() {
-	return QCoreApplication::translate("Display", "Not with legacy shaders");
+	return QCoreApplication::translate("Display", "Legacy shaders have no bezel");
 }
 
 QList<xLook> look_list() {
@@ -482,7 +482,7 @@ bool look_save_preset(const xLook& lk, const QString& name, QString* err) {
 	QDir().mkpath(xres_dir(LOOK_KIND));
 	QFile file(xres_dir(LOOK_KIND) + "/" + base + ".preset");
 	if (!file.open(QFile::WriteOnly | QFile::Truncate)) {
-		*err = "The preset's file cannot be written";
+		*err = "Could not write the preset file";
 		return false;
 	}
 	file.write(out);

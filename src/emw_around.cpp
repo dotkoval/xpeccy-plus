@@ -503,7 +503,7 @@ bool MainWin::bezelSync() {
 		const double h = r.height();
 		vid_set_bezel_margins(r.x() / h, (sz.width() - r.x() - r.width()) / h, r.y() / h, (sz.height() - r.y() - r.height()) / h);
 	} else {
-		// rim, slope (as bezel_geom draws it), face, a little behind; its feet below - none of the last two with Fill inside
+		// rim, slope (as bezel_geom draws it), face, a little behind; its feet below - none of the last two with Full width
 		double side[4];
 		for (int i = 0; i < 4; i++)
 			side[i] = (conf.vid.bezelRing + conf.vid.bezelDepth * bezelSkin.slopeK[i]) / 10.0 + (conf.vid.bezelInside ? 0.0 : 1.5);

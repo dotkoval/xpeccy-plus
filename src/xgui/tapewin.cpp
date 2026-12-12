@@ -12,7 +12,7 @@ TapeWin::TapeWin(QWidget *par):QDialog(par) {
 	setProperty("xCenterOnce", true);
 	ui.stopBut->setEnabled(false);
 	// the path's list: the other sides beside the tape, as the tape menu has them
-	ui.tpath->empty = "No other sides beside it";
+	ui.tpath->empty = "No other sides in its set";
 	ui.tpath->fill = [this](QMenu* m) {if (others) others(m);};
 	// which drive Copy to disk writes to: the window has no disk page to take
 	// the answer from, so the button asks

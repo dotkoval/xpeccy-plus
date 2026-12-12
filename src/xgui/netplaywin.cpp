@@ -170,15 +170,15 @@ int net_app_compatible(const std::string& app, QString* words) {
 	}
 	const QString ver = QString::fromStdString(xb_version_words(w[at + 1].toStdString()));
 	if (!tagged) {		// a build before the tag: it plays only with its own commit
-		*words = QString("Xpeccy+ %0 plays only with its own build").arg(ver);
+		*words = QString("Xpeccy+ %0 needs the exact same build").arg(ver);
 		return NET_APP_NO;
 	}
 	if (proto != NP_PROTO) {
-		*words = QString("Xpeccy+ %0 talks another netplay; take the same build").arg(ver);
+		*words = QString("Xpeccy+ %0 differs in netplay. Use the same build").arg(ver);
 		return NET_APP_NO;
 	}
 	if (core != xb_core().substr(0, core.size())) {
-		*words = QString("Xpeccy+ %0, another build: it plays, may jump back").arg(ver);
+		*words = QString("Xpeccy+ %0 is another build. Play may jump back").arg(ver);
 		return NET_APP_OTHER;
 	}
 	*words = XPRODUCT " " + ver;
@@ -199,9 +199,9 @@ QString net_guest_pause_name(int rule) {
 QComboBox* net_guest_pause_box() {
 	QComboBox* box = new QComboBox;
 	static const char* const tip[] = {
-		"Only you pause the game",
-		"A guest's Pause holds everyone;\neither of you goes on",
-		"A guest asks; you answer on a bar\nover the picture or with your Pause",
+		"Guests cannot pause",
+		"A guest's Pause stops the game.\nEither of you can resume",
+		"A guest asks. You answer on a bar\nover the picture or with your Pause",
 	};
 	for (int r : {NPGP_ALL, NPGP_ASK, NPGP_OFF}) {
 		box->addItem(net_guest_pause_name(r), r);
@@ -221,7 +221,7 @@ static QComboBox* net_server_box() {
 	for (const std::string& s : conf.netplay.servers)
 		if (box->findText(QString::fromStdString(s)) < 0) box->addItem(QString::fromStdString(s));
 	if (own.size() > 1)
-		box->setItemData(0, net_tip({"With the second server below:", "Host falls back to it, Join lists both"}), Qt::ToolTipRole);
+		box->setItemData(0, net_tip({"The second server backs it up.", "Host falls back to it. Join lists both"}), Qt::ToolTipRole);
 	const QString mine = net_server();
 	if (!mine.isEmpty() && (box->findText(mine) < 0)) box->addItem(mine);
 	box->setCurrentText(mine);
@@ -247,7 +247,7 @@ static QComboBox* net_role_box() {
 	box->addItem("Player", NPRO_PLAY);
 	box->addItem("Navigator", NPRO_NAV);
 	box->addItem("Observer", NPRO_OBSERVE);
-	box->setToolTip("Player: a slot of its own; Navigator: no slot,\npoints and draws; Observer: no slot, watches");
+	box->setToolTip("A player gets a slot. Navigators point and\ndraw, observers watch, with no slot");
 	return box;
 }
 
@@ -305,8 +305,8 @@ void net_host_dialog(QWidget* parent) {
 	for (QWidget* w : {(QWidget*)name, (QWidget*)session, (QWidget*)pass, (QWidget*)server})
 		w->setFixedWidth(NET_FIELD_W);
 	sheet.field("Your name", name, QString(), ":/images/profile.png");
-	tip(sheet.field("Session name", session, QString(), ":/images/label.png"), session, "Its name in the list");
-	tip(sheet.field("Password", pass, QString(), ":/images/lock.png"), pass, "Optional: guests type it to join");
+	tip(sheet.field("Session name", session, QString(), ":/images/label.png"), session, "In the session list");
+	tip(sheet.field("Password", pass, QString(), ":/images/lock.png"), pass, "If set, guests need it to join");
 	sheet.field("Server", server, QString(), ":/images/server.png");
 	sheet.line();
 	sheet.check(relay, "Relay only", "Guests never see your address");
@@ -375,7 +375,7 @@ static void net_join_hunt(std::shared_ptr<netJoinHunt> h) {
 	if (np_status().role != NP_ROLE_OFF) return;		// in a session meanwhile: done
 	const QString url = net_url(net_server());
 	if (url.isEmpty()) {
-		h->say(" No server to look on ");
+		h->say(" No server set ");
 		return;
 	}
 	const QStringList servers = net_servers(url);
@@ -506,7 +506,7 @@ xNetJoinWin::xNetJoinWin(QWidget* parent) : QDialog(parent) {
 	sheet.field("Your name", name, QString(), ":/images/profile.png");
 	QLabel* roleName = sheet.field("Join as", role);
 	// after field(), which clears a field's tooltip
-	role->setToolTip("A navigator points and draws over the picture, an observer watches;\nneither has a slot, and both see the game a little later");
+	role->setToolTip("A navigator points and draws over the picture, an observer watches.\nNeither has a slot, and both see the game a little later");
 	roleName->setToolTip(role->toolTip());
 	sheet.field("Password", pass, QString(), ":/images/lock.png");
 	lay->addWidget(sheet.body);
@@ -598,7 +598,7 @@ void xNetJoinWin::got(unsigned refresh, const QString& from, bool ok, const std:
 	else if (found.size() + failed.size() < listed.size()) state->setText("Asking the server...");
 	else if (found.isEmpty()) state->setText(failed.value(listed[0], failed.first()));
 	else if (failed.isEmpty()) state->setText("No sessions on this server now");
-	else state->setText(QString("No sessions; %0: %1").arg(QUrl(failed.firstKey()).host(), failed.first()));
+	else state->setText(QString("No sessions. %0: %1").arg(QUrl(failed.firstKey()).host(), failed.first()));
 	pick();
 }
 
@@ -647,7 +647,7 @@ void xNetJoinWin::look(const npStatus& st) {
 	switch (st.state) {
 		case NP_STARTING: state->setText("Asking the server..."); break;
 		case NP_ASKING: state->setText("Waiting for the host to let you in..."); break;
-		case NP_CONNECTING: state->setText("Finding a path to the host..."); break;
+		case NP_CONNECTING: state->setText("Connecting to the host..."); break;
 		case NP_UP:
 			asking = false;
 			close();
@@ -723,7 +723,7 @@ static QToolButton* net_color_button(int color, bool host, std::function<void(in
 	QToolButton* btn = new QToolButton;
 	btn->setIcon(net_swatch(color));
 	btn->setAutoRaise(true);
-	btn->setToolTip(host ? "Its pointer and marks: click for another colour" : "Its pointer and marks");
+	btn->setToolTip(host ? "Pointer and marks. Click to change color" : "Pointer and marks");
 	if (!host) return btn;
 	QMenu* menu = new QMenu(btn);
 	for (int i = 0; i < NET_COLORS; i++)
@@ -746,7 +746,7 @@ static QLabel* net_build_label(const netBuild& b) {
 	if (!b.commit.empty()) tip << QString("Commit %0").arg(QString::fromStdString(b.commit.substr(0, 7)));
 	if (!b.core.empty()) tip << QString("Core %0").arg(QString::fromStdString(b.core));
 	if (!b.core.empty() && (b.core != xb_core())) {
-		tip << "Another build: it plays, may jump back";
+		tip << "Different build. Play may jump back";
 		QFont f = l->font();
 		f.setItalic(true);
 		l->setFont(f);
@@ -766,9 +766,9 @@ xNetPlayersWin::xNetPlayersWin(QWidget* parent, std::function<std::vector<netPla
 	const char* const head[] = {"Player", "Color", "Role", "Keys", "Mouse", "Ping", "Loss", "Version"};
 	for (int c = 0; c < 8; c++) {
 		QLabel* l = new QLabel(QString("<b>%0</b>").arg(head[c]));
-		if (c == 5) l->setToolTip("The way there and back on the link to it");
+		if (c == 5) l->setToolTip("Round-trip time to this player");
 		if (c == 6) l->setToolTip("Pings lost in the last 15 seconds");
-		if (c == 7) l->setToolTip("Its Xpeccy+; a version's tooltip has its commit and core");
+		if (c == 7) l->setToolTip("The Xpeccy+ version each player runs");
 		grid->addWidget(l, 0, c, ((c == 0) || (c == 7)) ? Qt::AlignLeft : Qt::AlignHCenter);
 	}
 	grid->setColumnStretch(0, 1);

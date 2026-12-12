@@ -1263,7 +1263,7 @@ static void npl_take_inbox() {
 		if (farIn && npL.host && !p.gone && (++p.far >= NPL_FAR_DROP)) {
 			p.gone = 1;
 			xlog(XLG_INPUT, XLL_WARN, "netplay: peer %i sends records far ahead of the session: let go", m.first);
-			np_drop(m.first, "Its records ran far ahead of the game");
+			np_drop(m.first, "Input ran far ahead of the game");
 		}
 	}
 	npl_forward();
@@ -1306,7 +1306,7 @@ static void npl_take_inbox() {
 			if (++p.cardWants > NPC_WANT_MAX) {
 				xlog(XLG_INPUT, XLL_WARN, "netplay: peer %i asks for the SD card's parts over and over: let go", m.first);
 				p.gone = 1;
-				np_drop(m.first, "It kept asking for the SD card");
+				np_drop(m.first, "Kept asking for the SD card");
 				continue;
 			}
 			for (uint32_t i = 0; (i < n) && !g.bad; i++) p.card.erase(g.var());
@@ -1691,7 +1691,7 @@ static void npl_after_keep(Computer* comp, int cur) {
 		if (!npl_card_send(comp, it.first, p, card, serial, &bytes)) {
 			xlog(XLG_INPUT, XLL_WARN, "netplay: the SD card does not go to peer %i: let go", it.first);
 			p.gone = 1;
-			np_drop(it.first, "The SD card could not be sent to it");
+			np_drop(it.first, "Could not send them the SD card");
 			continue;
 		}
 		std::vector<uint8_t> msg;
@@ -1702,7 +1702,7 @@ static void npl_after_keep(Computer* comp, int cur) {
 		if (!npl_send(it.first, msg, true)) {
 			xlog(XLG_INPUT, XLL_WARN, "netplay: the machine (%i KB) is too big to send: peer %i let go", (int)(msg.size() >> 10), it.first);
 			p.gone = 1;
-			np_drop(it.first, "The machine is too big to send to it");
+			np_drop(it.first, "The machine is too big to send");
 			continue;
 		}
 		p.stateAt = cur;
@@ -1877,7 +1877,7 @@ static void npl_compare() {
 				// the machine sent again did not bring it back: it cannot keep up, or its sums lie
 				xlog(XLG_INPUT, XLL_WARN, "netplay: peer %i apart %i times running: let go", it.first, p.apart);
 				p.gone = 1;
-				np_drop(it.first, "Its machine kept going apart from the host's");
+				np_drop(it.first, "Their machine kept drifting from the host's");
 			} else {
 				npL.resyncs++;
 				npL.stateAll = 1;

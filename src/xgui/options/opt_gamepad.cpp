@@ -204,7 +204,7 @@ xPadRowEdit::xPadRowEdit(QWidget* p):QDialog(p) {
 	cbMod->addItem("-", 0);
 	cbMod->addItem(pad_zx_name('C'), int('C'));
 	cbMod->addItem(pad_zx_name('S'), int('S'));
-	cbMod->setToolTip("Held with the key: Caps Shift + 5 is cursor left");
+	cbMod->setToolTip("Held with the key. Caps Shift + 5 is cursor left");
 	rbJoy = new QRadioButton("Kempston");
 	cbJoy = new QComboBox;
 	cbJoy->addItem("Up", XJ_UP);
@@ -216,7 +216,7 @@ xPadRowEdit::xPadRowEdit(QWidget* p):QDialog(p) {
 	cbJoy->addItem("Fire 3", XJ_BUT3);
 	cbJoy->addItem("Fire 4", XJ_BUT4);
 	rbMouse = new QRadioButton("Mouse");
-	rbMouse->setToolTip("Kempston mouse: speeds up the longer it is held");
+	rbMouse->setToolTip("Kempston mouse, faster the longer it is held");
 	cbMouse = new QComboBox;
 	cbMouse->addItem("Up", XM_UP);
 	cbMouse->addItem("Down", XM_DOWN);
@@ -272,7 +272,7 @@ xPadRowEdit::xPadRowEdit(QWidget* p):QDialog(p) {
 	btnPick = new xSideButton;
 	btnPick->setText("Add from list");
 	btnPick->setIcon(QIcon(":/images/add.png"));
-	btnPick->setToolTip("An input picked by name: no pad needed");
+	btnPick->setToolTip("Pick an input by name. No pad needed");
 	pickMenu = new QMenu(btnPick);
 	// a menu of its own, not the button's: style sheets draw that arrow over the text
 	connect(btnPick, &QPushButton::clicked, this, [this]() {
@@ -312,7 +312,7 @@ xPadRowEdit::xPadRowEdit(QWidget* p):QDialog(p) {
 		addInput(e);
 	};
 
-	chkTurbo = new QCheckBox("Turbo: repeats while held");
+	chkTurbo = new QCheckBox("Turbo (repeats while held)");
 	QDialogButtonBox* bbox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 	bbox->button(QDialogButtonBox::Ok)->setIcon(QIcon(":/images/ok-apply.png"));		// as Options has them
 	bbox->button(QDialogButtonBox::Cancel)->setIcon(QIcon(":/images/cancel.png"));
@@ -385,7 +385,7 @@ void xPadRowEdit::showInputs() {
 		lst = inputs();
 	}
 	QString txt = xGamepad::inputsName(lst);
-	if (txt.isEmpty()) txt = gpad->isKeyboard() ? "Nothing yet: click here and press a key" : "Nothing yet";
+	if (txt.isEmpty()) txt = gpad->isKeyboard() ? "Nothing yet. Click here and press a key" : "Nothing yet";
 	inBox->setText(txt);
 }
 
@@ -621,7 +621,7 @@ xGamepadWidget::xGamepadWidget(xGamepad* gp, QWidget* p):QWidget(p) {
 	cbQaop->addItem("M", GPS_QAOPM);
 	cbQaop->setToolTip("The key fire presses");
 	radio(GPS_QAOP, "QAOP", 1, 1, cbQaop);
-	radio(GPS_CUSTOM, "Custom", 2, 1)->setToolTip("Spectrum keys of your own");
+	radio(GPS_CUSTOM, "Custom", 2, 1)->setToolTip("Spectrum keys you choose");
 	rgrid->setColumnStretch(1, 1);
 	grpScheme->button(GPS_KEMPSTON)->setToolTip("Turns on the Kempston interface.\nFire 2-4 need the 8-button kind");
 	grid->addWidget(new QLabel("Joystick"), row, 0, Qt::AlignTop);
@@ -658,7 +658,7 @@ xGamepadWidget::xGamepadWidget(xGamepad* gp, QWidget* p):QWidget(p) {
 	QPushButton* btnSave = sideButton("Save as...", ":/images/save-as.png");
 	btnSave->setToolTip("Keep these bindings in a file, for a game or to share");
 	btnLoad = sideButton("Load...", ":/images/fileopen.png");
-	btnLoad->setToolTip("A preset used before, or a file");
+	btnLoad->setToolTip("Load a recent preset or a file");
 	btnReset = sideButton("Reset", ":/images/refresh.png");
 	btnReset->setToolTip("Back to the joystick's defaults");
 	labGame = padNote(QString());
@@ -671,7 +671,7 @@ xGamepadWidget::xGamepadWidget(xGamepad* gp, QWidget* p):QWidget(p) {
 	bbox->addWidget(btnReset);
 	bbox->addStretch(1);
 	QPushButton* btnAdd = sideButton("Add mapping", ":/images/add.png");
-	btnAdd->setToolTip("Add a key, button or action of your own");
+	btnAdd->setToolTip("Add a key, button or action");
 	QHBoxLayout* abox = new QHBoxLayout;
 	abox->addWidget(padNote("Double-click a row to change it, right-click for more"));
 	abox->addStretch(1);

@@ -33,7 +33,7 @@ void MainWin::openServer() {
 		i++;
 	}
 	if (!srv.isListening()) {
-		shitHappens("Listen server can't start");
+		shitHappens("Could not start the local server");
 	} else {
 		xlog(XLG_NET, XLL_INFO, "listening on port %i", (conf.port + i) & 0xffff);
 	}

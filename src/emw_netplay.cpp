@@ -112,10 +112,10 @@ bool MainWin::netTakeMachine(const std::string& sig, const std::string& hints, s
 		own = xm_signature();
 	}
 	if (!xm_sig_same(sig, own)) {
-		if (why) *why = "here it came out other: " + xm_sig_differs(sig, own);
+		if (why) *why = "it differs once loaded: " + xm_sig_differs(sig, own);
 		return false;
 	}
-	setMessage(QString(xm_borrowed() ? " Netplay: %0 as the host has it " : " Netplay: switched to %0, the host's machine ")
+	setMessage(QString(xm_borrowed() ? " Netplay: %0 set as the host's " : " Netplay: switched to the host's %0 ")
 		.arg(QString::fromLocal8Bit(xm_find(conf.macId)->name.c_str())));
 	return true;
 }
@@ -147,8 +147,8 @@ void MainWin::netSyncMessage(int peer, const std::vector<uint8_t>& msg) {
 		const netBuild nb = net_build_get(g, &proto);
 		if (!g.bad && (proto < 0)) {
 			// a build before the tag: its HELLO is another, its refusal is all it reads
-			net_refuse(peer, NPR_BUILD, QString("The host runs Xpeccy+ %0, a newer netplay: take that build or a later one").arg(mine));
-			setMessage(QString(" %0 could not join: an older Xpeccy+ ").arg(net_peer_name(peer)));
+			net_refuse(peer, NPR_BUILD, QString("The host runs Xpeccy+ %0 with a newer netplay. Update to %0 or later").arg(mine));
+			setMessage(QString(" %0 could not join (older Xpeccy+) ").arg(net_peer_name(peer)));
 			return;
 		}
 		const std::string sig = g.str();
@@ -156,13 +156,13 @@ void MainWin::netSyncMessage(int peer, const std::vector<uint8_t>& msg) {
 		const bool nav = hf & NPHF_NAV;
 		const bool watch = (hf & NPHF_OBSERVE) || nav;
 		if (g.bad || (sig.size() > XM_SIG_MAX)) {
-			net_refuse(peer, NPR_BROKEN, "It sent a broken greeting");
+			net_refuse(peer, NPR_BROKEN, "Your request was broken");
 			return;
 		}
 		const QString theirs = net_words(nb);
 		if (proto != NP_PROTO) {
-			net_refuse(peer, NPR_PROTO, QString("The host runs Xpeccy+ %0, you %1: netplay changed between them. Take the same build").arg(mine, theirs));
-			setMessage(QString(" %0 could not join: Xpeccy+ %1 ").arg(net_peer_name(peer), theirs));
+			net_refuse(peer, NPR_PROTO, QString("The host runs Xpeccy+ %0, you run %1. Their netplay versions differ. Use the same build").arg(mine, theirs));
+			setMessage(QString(" %0 could not join (Xpeccy+ %1) ").arg(net_peer_name(peer), theirs));
 			return;
 		}
 		const std::string own = xm_signature();
@@ -173,13 +173,13 @@ void MainWin::netSyncMessage(int peer, const std::vector<uint8_t>& msg) {
 		// a player: the first slot no guest has, 1 to 3 (the host's is 0); an observer none
 		const int slot = watch ? -1 : net_free_slot(netSyncGuests);
 		if (!slot) {
-			net_refuse(peer, NPR_FULL, "No slot is free; join as an observer");
+			net_refuse(peer, NPR_FULL, "No slot is free. Join as an observer");
 			return;
 		}
 		// another core plays, said on both sides: a drift it makes is put right by a resync
 		if (nb.core != xb_core()) {
 			xlog(XLG_NET, XLL_INFO, "netplay: peer %i plays on another build: %s", peer, theirs.toUtf8().constData());
-			setMessage(QString(" %0 plays on another build: Xpeccy+ %1 ").arg(net_peer_name(peer), theirs));
+			setMessage(QString(" %0 runs a different build, Xpeccy+ %1 ").arg(net_peer_name(peer), theirs));
 		}
 		netPeerBuild.insert(peer, nb);
 		netSyncGuests.insert(peer, slot);
@@ -216,11 +216,11 @@ void MainWin::netSyncMessage(int peer, const std::vector<uint8_t>& msg) {
 					return;
 				}
 			}
-			if (!lack.empty()) words += QString(".\nIt could not be had here: %0").arg(QString::fromStdString(lack));
+			if (!lack.empty()) words += QString(".\nIt cannot run here: %0").arg(QString::fromStdString(lack));
 		}
 		// a host before the tag names its commit
 		if (why == NPR_BUILD)
-			words = QString("The host runs an older Xpeccy+ that plays only with its own build: the host needs a newer one.\nYou run %0")
+			words = QString("The host runs an older Xpeccy+ that plays only with the same build. The host needs to update.\nYou run %0")
 				.arg(QString::fromStdString(xb_own_words()));
 		xlog(XLG_NET, XLL_WARN, "netplay: refused: %s", words.simplified().toUtf8().constData());
 		QMessageBox box(QMessageBox::Warning, "Netplay", words, QMessageBox::Ok, this);
@@ -246,9 +246,9 @@ void MainWin::netSyncMessage(int peer, const std::vector<uint8_t>& msg) {
 		if (g.bad) return;
 		if (what == NPPA_ASKED) setMessage(" Asked the host for a pause ");
 		else if (what == NPPA_WAIT) setMessage(QString(" Ask again in %0 s ").arg(secs));
-		else if (what == NPPA_NO) setMessage(" The host goes on ");
-		else if (what == NPPA_YOURS) setMessage(" Paused for you: your Pause goes on ");
-		else setMessage(" Pause is the host's ");
+		else if (what == NPPA_NO) setMessage(" The host said no ");
+		else if (what == NPPA_YOURS) setMessage(" Paused for you. Pause to go on ");
+		else setMessage(" Only the host can pause ");
 		return;
 	}
 	if ((type == NPW_PEN) && (st.role == NP_ROLE_HOST)) {
@@ -287,7 +287,7 @@ void MainWin::netSyncMessage(int peer, const std::vector<uint8_t>& msg) {
 			const netBuild& hb = list.empty() ? netBuild() : list[0].build;
 			if (!hb.core.empty() && (hb.core != xb_core()) && (netRoster.empty() || !(netRoster[0].build == hb))) {
 				xlog(XLG_NET, XLL_INFO, "netplay: the host plays on another build: %s", net_words(hb).toUtf8().constData());
-				setMessage(QString(" The host plays on another build: Xpeccy+ %0 ").arg(net_words(hb)));
+				setMessage(QString(" The host runs a different build, Xpeccy+ %0 ").arg(net_words(hb)));
 			}
 			netRoster = list;
 			netPauseRule = rule;
@@ -311,19 +311,19 @@ void MainWin::netSyncMessage(int peer, const std::vector<uint8_t>& msg) {
 		bool ok = np_sync_state_open(msg, &state) && np_sync_state_read(state, &st);
 		// what only the host's own files hold is not opened here: out before any of it goes in
 		auto lacking = [this](int lack) {
-			netLeaveSaying((lack & SZXP_CARD) ? "Left the session: the host's Next runs on an SD card, which netplay cannot bring over"
-				: "Left the session: the host's tape or disk could not be sent over");
+			netLeaveSaying((lack & SZXP_CARD) ? "Left the session. The host's Next runs on an SD card that netplay cannot send"
+				: "Left the session. The host's tape or disk could not be sent");
 		};
 		int lack = ok ? szx_session_peek(st.szx, st.szxLen) : 0;
 		if (ok && (st.card == NPC_CARD)) lack &= ~SZXP_CARD;		// it came with the STATE
 		if (ok && (st.card == NPC_FOLDER)) {
-			netLeaveSaying("Left the session: the host's Next runs from a folder of its own as its SD card, which netplay does not bring over");
+			netLeaveSaying("Left the session. The host's Next uses a folder as its SD card, and netplay cannot send a folder");
 			return;
 		}
 		if (ok && (st.card == NPC_BIG)) {
-			netLeaveSaying(st.cardParts ? QString("Left the session: the host's SD card holds more than netplay sends (%0 MB)")
+			netLeaveSaying(st.cardParts ? QString("Left the session. The host's SD card holds more than netplay sends (%0 MB)")
 					.arg(NPC_PARTS_MAX)
-				: QString("Left the session: the host's SD card image is over %0 GB, more than netplay sends").arg(NPC_IMAGE_MAX >> 30));
+				: QString("Left the session. The host's SD card image is over %0 GB, too big for netplay").arg(NPC_IMAGE_MAX >> 30));
 			return;
 		}
 		if (lack) {
@@ -353,12 +353,12 @@ void MainWin::netSyncMessage(int peer, const std::vector<uint8_t>& msg) {
 				}
 			}
 			if (!in && want.empty()) {
-				netLeaveSaying("Left the session: no memory for the host's SD card");
+				netLeaveSaying("Left the session. No memory for the host's SD card");
 				return;
 			}
 			if (!in) {
 				if (++netCardWants > NPC_WANT_MAX) {
-					netLeaveSaying("Left the session: the host's SD card did not come whole");
+					netLeaveSaying("Left the session. The host's SD card arrived incomplete");
 					return;
 				}
 				xlog(XLG_NET, XLL_WARN, "netplay: %i parts of the host's SD card lacking: asked again", (int)want.size());
@@ -384,7 +384,7 @@ void MainWin::netSyncMessage(int peer, const std::vector<uint8_t>& msg) {
 		// the host switched machines: so does this side, if it has that one alike
 		std::string miss;
 		if (other && !netTakeMachine(st.sig, st.hints, &miss)) {
-			netLeaveSaying(QString("The host switched to %0, not to be had here: %1")
+			netLeaveSaying(QString("The host switched to %0. It cannot run here: %1")
 				.arg(QString::fromStdString(st.sig.substr(0, st.sig.find('\n'))).left(64), QString::fromStdString(miss)));
 			return;
 		}
@@ -420,7 +420,7 @@ void MainWin::netSyncMessage(int peer, const std::vector<uint8_t>& msg) {
 		} else if (lack > 0) {
 			lacking(lack);		// a tape or disk of it that would not go in
 		} else {
-			netLeaveSaying("The host's machine did not come in whole");
+			netLeaveSaying("The host's machine arrived incomplete");
 		}
 	}
 }
@@ -523,7 +523,7 @@ int MainWin::netPauseMask(int msk, bool on) {
 	if (!np_sync_guest()) return msk;
 	if (msk & PR_PAUSE) {
 		if (mine) np_sync_guest_pause(-1);
-		else setMessage(" Pause is the host's ");
+		else setMessage(" Only the host can pause ");
 	}
 	return msk & (PR_QUIT | PR_EXIT | PR_EXTRA);
 }
@@ -663,7 +663,7 @@ void MainWin::netSetGuestPause(int rule) {
 }
 
 void MainWin::initNetplay() {
-	np_refused = [this]() {setMessage(" The machine is the host's ");};
+	np_refused = [this]() {setMessage(" Only the host can do that ");};
 	npc_cache_open((QString::fromLocal8Bit(conf.path.confDir.c_str()) + "/netplay-cards").toUtf8().toStdString(), NPC_CACHE_MAX);
 	connect(&netMarkTimer, &QTimer::timeout, this, &MainWin::netMarksTick);
 	np_sync_install([this](int peer, const std::vector<uint8_t>& msg) {
@@ -694,7 +694,7 @@ void MainWin::netUpdate() {
 	// parts of a card that came for a link now gone go too, with or without a STATE
 	if ((st.role != NP_ROLE_GUEST) || (st.state != NP_UP)) npc_guest_drop();
 	if (np_sync_guest() && conf.zx->sdc->mem && conf.zx->sdc->mem->full)
-		netLeaveSaying(QString("Left the session: the machine wrote more to the host's SD card than this side holds (%0 MB)").arg(NPC_HELD_MAX));
+		netLeaveSaying(QString("Left the session. The machine wrote more to the host's SD card than fits here (%0 MB)").arg(NPC_HELD_MAX));
 	// the session: a guest says who it is once linked; it ends with the link, or for the
 	// host when the last guest has gone
 	if ((st.role == NP_ROLE_GUEST) && (st.state == NP_UP) && (netHelloFor != st.attempt)) {
@@ -781,20 +781,20 @@ void MainWin::netUpdate() {
 				setMachine(home);
 				netBorrowSaid = true;
 				if ((conf.macId != home) || xm_borrowed())
-					statusBar->showMessage(QString(" Your machine %0 is not here: the host's settings stay until another machine is picked ")
+					statusBar->showMessage(QString(" Your machine %0 is missing. The host's settings stay until you pick another machine ")
 						.arg(QString::fromStdString(home)), 10000);
 			}
 		}
 	}
 	if (!netBorrowSaid && (!np_sync_on())) {
 		netBorrowSaid = true;
-		if (xm_borrowed()) statusBar->showMessage(" The host's machine settings stay until another machine is picked ", 10000);
+		if (xm_borrowed()) statusBar->showMessage(" The host's machine settings stay until you pick another machine ", 10000);
 	}
 	// a wrong password ends a join with nothing else to show for it: said plainly, once
 	if ((st.state == NP_ENDED) && (st.why == NP_WHY_PASSWORD) && (netPassWarned != st.attempt)) {
 		netPassWarned = st.attempt;
 		QMessageBox* box = new QMessageBox(QMessageBox::Warning, "Netplay",
-			"Wrong password.\nThe host's session has another one.", QMessageBox::Ok, this);
+			"Wrong password.\nThe host set a different one.", QMessageBox::Ok, this);
 		box->setAttribute(Qt::WA_DeleteOnClose);
 		box->setWindowModality(Qt::NonModal);
 		box->show();
@@ -866,11 +866,11 @@ void MainWin::netUpdate() {
 				bool other = false;
 				for (const netPlayer& w : players) {
 					if (w.build.core.empty() || (w.build.core == xb_core())) continue;
-					tip << QString("Another build: Xpeccy+ %0").arg(net_words(w.build));
+					tip << QString("Another build, Xpeccy+ %0").arg(net_words(w.build));
 					other = true;
 				}
 				if (other && (ss.resyncs > netResyncSeen))
-					setMessage(" Back in step: the builds differ, the same one plays smoother ", 4.0);
+					setMessage(" Back in sync. The same build on all sides plays smoother ", 4.0);
 				netResyncSeen = ss.resyncs;
 			}
 			sbNet->setText(text);
@@ -1248,7 +1248,7 @@ void MainWin::netCommand(int id) {
 	const npStatus st = np_status();
 	const bool off = (st.role == NP_ROLE_OFF);
 	// the host's commands: why not, on any other side; empty on the host
-	const QString notHost = off ? "no session" : (st.role == NP_ROLE_HOST) ? "" : "the host's to change";
+	const QString notHost = off ? "no session" : (st.role == NP_ROLE_HOST) ? "" : "only for the host";
 	QString why;
 	switch (id) {
 		case XCUT_NP_HOST:
@@ -1292,7 +1292,7 @@ void MainWin::netCommand(int id) {
 				why = notHost;
 			} else {
 				np_set_open(!st.open);
-				setMessage(st.open ? " Netplay: no new guests " : " Netplay: new guests taken ");
+				setMessage(st.open ? " Netplay: no new guests " : " Netplay: guests welcome ");
 			}
 			break;
 		case XCUT_NP_UNASKED:

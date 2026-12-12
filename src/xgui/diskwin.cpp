@@ -36,17 +36,17 @@ xDiskWin::xDiskWin(QWidget* p):QDialog(p) {
 	list->horizontalHeader()->setHighlightSections(false);
 	// what is in the drive, above what is on it
 	path = new xPathBox;
-	path->setToolTip("The disk in the drive, and the other disks of its set");
-	path->empty = "No other disks beside it";
+	path->setToolTip("Shows the disk in the drive and the rest of its set");
+	path->empty = "No other disks in its set";
 	path->fill = [this](QMenu* m) {
 		if (others && (drive() >= 0)) others(m, drive());
 	};
 	btnOpen = diskButton(":/images/fileopen.png", "Open a disk image");
 	btnNew = diskButton(":/images/doc-new.png", "Insert a new disk");
-	btnSave = diskButton(":/images/floppy.png", "Save the changes to the disk's own file");
+	btnSave = diskButton(":/images/floppy.png", "Save changes to the disk image");
 	btnSaveAs = diskButton(":/images/save-as.png", "Save the disk to a new file");
 	btnEject = diskButton(":/images/tape-eject.png", "Eject");
-	btnDoor = diskButton(":/images/fdd-door.png", "Door open: the disk stays in, the drive reads nothing");
+	btnDoor = diskButton(":/images/fdd-door.png", "Open the drive door without removing the disk");
 	btnDoor->setCheckable(true);
 	btnPrev = diskButton(":/images/tape-prev.png", "Previous disk of the set");
 	btnNext = diskButton(":/images/tape-next.png", "Next disk of the set");
@@ -80,7 +80,7 @@ xDiskWin::xDiskWin(QWidget* p):QDialog(p) {
 	mid->addLayout(btns);
 	// all the drives', so beside their tabs and not under them
 	fast = new QCheckBox("Fast disk access");
-	fast->setToolTip("No drive or DOS delays");
+	fast->setToolTip("Skips drive and DOS delays");
 	QHBoxLayout* row = new QHBoxLayout;
 	row->addWidget(tabs, 1);
 	row->addWidget(fast);
@@ -434,9 +434,9 @@ void xDiskWin::fill() {
 	} else if (p3_disk(flp, &p3dsk)) {
 		fillP3(flp, txt);
 	} else if (p3_boots(flp)) {
-		txt.append("+3 boot disk, no +3DOS catalog: it starts from the Loader");
+		txt.append("+3 boot disk, no +3DOS catalog. Start it from the Loader");
 	} else {
-		txt.append("Not a TR-DOS or +3DOS disk: no catalog to show");
+		txt.append("No TR-DOS or +3DOS catalog on this disk");
 	}
 	if (kind == DK_NONE)
 		list->setRows(trdHeads, 2, {});

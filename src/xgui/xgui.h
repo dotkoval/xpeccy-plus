@@ -171,7 +171,7 @@ class xPathBox : public QComboBox {
 		xPathBox(QWidget* p = NULL);
 		void setPath(const QString&);
 		std::function<void(QMenu*)> fill;
-		QString empty = "Nothing else beside it";
+		QString empty = "Nothing else in its set";
 	protected:
 		void showPopup();
 };

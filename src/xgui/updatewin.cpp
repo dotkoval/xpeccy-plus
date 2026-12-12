@@ -414,7 +414,7 @@ xUpdateWin::xUpdateWin(QWidget* p, const upRelease& r, const QString& news, bool
 	}
 	// a package renamed or no longer made: the page is all there is, and why is said
 	if (rel.asset.url.isEmpty() && !QString(XPACKAGE).isEmpty()) {
-		QLabel* none = new QLabel(tr("It has no %0 file like yours: get the one for your system from the release page.").arg(XPACKAGE));
+		QLabel* none = new QLabel(tr("It has no %0 file like yours. Get the one for your system from the release page.").arg(XPACKAGE));
 		none->setWordWrap(true);
 		lay->addWidget(none);
 	}
@@ -753,7 +753,7 @@ void upd_report(QWidget* main) {
 		if (!updDone.kept.isEmpty()) {
 			QStringList names;
 			foreach(QString rel, updDone.kept) names.append(QDir::toNativeSeparators(rel));
-			text += "<br><br>" + QObject::tr("Your changed files were kept; the new ones are in %0:")
+			text += "<br><br>" + QObject::tr("Your changed files were kept. The new ones are in %0:")
 				.arg(QDir::toNativeSeparators("config/update-" + updDone.version))
 				+ "<br>" + names.join("<br>");
 		}

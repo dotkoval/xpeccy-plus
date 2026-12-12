@@ -507,9 +507,9 @@ xKeyEditor::xKeyEditor(QWidget* p):QDialog(p) {
 	// what the mouse can do here, under the value, from the start: the window is that wide
 #ifdef __APPLE__
 	// (Ctrl with the left button is a right click there)
-	hint.setText("Double Click, Middle Click, Wheel Up, Wheel Down\nLeft Click, Right Click: with Cmd, Alt or Shift held");
+	hint.setText("Double Click, Middle Click, Wheel Up, Wheel Down\nLeft Click, Right Click with Cmd, Alt or Shift held");
 #else
-	hint.setText("Double Click, Middle Click, Wheel Up, Wheel Down\nLeft Click, Right Click: with Ctrl, Alt or Shift held");
+	hint.setText("Double Click, Middle Click, Wheel Up, Wheel Down\nLeft Click, Right Click with Ctrl, Alt or Shift held");
 #endif
 	hint.setAlignment(Qt::AlignCenter);
 	hint.setForegroundRole(QPalette::PlaceholderText);

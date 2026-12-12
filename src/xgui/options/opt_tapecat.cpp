@@ -96,7 +96,7 @@ QString xTapeCatModel::blockInfo(int row) const {
 	if (res.isEmpty())
 		res = sys_8bit(inf[row].text);		// a TZX's, as it always looked
 	// the image stops the tape here itself, always or on a 48K
-	QString stop = inf[row].stopMark ? "stop the tape" : inf[row].stop48 ? "stop the tape on a 48K" : "";
+	QString stop = inf[row].stopMark ? "stop the tape" : inf[row].stop48 ? "stops the tape on a 48K" : "";
 	if (!stop.isEmpty())
 		res += res.isEmpty() ? stop : QString(" (%0)").arg(stop);
 	return res;

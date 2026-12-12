@@ -1038,7 +1038,7 @@ static void mac_rom_missing(const QString& slot, const std::string& path) {
 
 static void mac_rom_warn() {
 	if (romMissing.isEmpty()) return;
-	QString msg = "These ROM files could not be read; the machine runs without them:";
+	QString msg = "These ROM files could not be read. The machine runs without them:";
 	foreach(QString ln, romMissing) msg += "<br>" + ln.toHtmlEscaped();
 	romMissing.clear();
 	shitHappens(msg.toUtf8().constData());
@@ -1837,7 +1837,7 @@ void xm_next_card(bool force) {
 	}
 	nextAside = comp->sdc->image ? comp->sdc->image : "";
 	if (!nextAside.empty() && !force)
-		comp->msg = (char*)" no System/Next: the Next's card in ";
+		comp->msg = (char*)" no System/Next, ZX Next card put in ";
 	sdc_mount(comp->sdc, own);
 	nextIn = own.toLocal8Bit().constData();
 }
@@ -2017,8 +2017,8 @@ bool xm_sig_same(std::string host, std::string guest) {
 static std::string rom_slot_words(const std::string& slot) {
 	if (slot == "gs") return "the General Sound ROM";
 	if (slot == "font") return "the font";
-	if (slot == "custom") return "the ROM a snapshot put in";
-	if (slot == "image") return "the ROM as put together";
+	if (slot == "custom") return "the ROM from a snapshot";
+	if (slot == "image") return "the whole ROM";
 	const int at = rom_slot_offset(QString::fromStdString(slot));
 	if (at < 0) return slot;
 	return "ROM " + std::to_string(at / 16) + ((at % 16) ? " +" + std::to_string(at % 16) + "K" : std::string());
@@ -2049,7 +2049,7 @@ std::string xm_sig_differs(std::string host, std::string guest) {
 		if (hb) ++ib;
 		if (ha && hb && (va == vb)) continue;
 		if ((k.compare(0, 4, "rom.") == 0) && (k != "rom.banks"))
-			said.push_back(rom_slot_words(k.substr(4)) + (ha ? (hb ? " has other bytes" : ": you have none") : ": the host has none"));
+			said.push_back(rom_slot_words(k.substr(4)) + (ha ? (hb ? " has other bytes" : " is missing here") : " is not on the host"));
 		else
 			said.push_back(sig_val_words(k.substr(k.find('.') + 1)) + " " + (ha ? sig_val_words(va) : "unset")
 				+ " (yours " + (hb ? sig_val_words(vb) : "unset") + ")");
@@ -2143,14 +2143,14 @@ static bool macBorrowReady = false;
 bool xm_borrow_find(const std::string& sig, const std::string& hints, std::string* why) {
 	macBorrowReady = false;
 	auto broken = [why]() {
-		if (why) *why = "the host sent its machine broken";
+		if (why) *why = "the host sent a broken machine";
 		return false;
 	};
 	if (sig.size() > XM_SIG_MAX) return broken();
 	const size_t eol = sig.find('\n');
 	const std::string id = sig.substr(0, eol);
 	if (!xm_plain_name(id)) {
-		if (why) *why = "the host's machine has no name to go by";
+		if (why) *why = "the host's machine has no valid name";
 		return false;
 	}
 	QList<xMacLine> lines;

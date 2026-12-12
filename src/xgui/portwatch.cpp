@@ -48,9 +48,9 @@ void xPortWatch::addPort(QString port, bool on) {
 	QListWidgetItem* itm = new QListWidgetItem(port);
 	itm->setFlags(itm->flags() | Qt::ItemIsEditable | Qt::ItemIsUserCheckable);
 	itm->setCheckState(on ? Qt::Checked : Qt::Unchecked);
-	itm->setToolTip("The port in hex. Four digits: the full address.\n"
-			"Two digits: the low byte only. A port with its\n"
-			"box unchecked stays in the list but is not watched");
+	itm->setToolTip("The port in hex. Four digits match the full\n"
+			"address, two digits the low byte only. A port\n"
+			"with its box unchecked stays listed, not watched");
 	list->addItem(itm);
 }
 

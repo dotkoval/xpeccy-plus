@@ -381,7 +381,7 @@
     <string>Trace and stop on INT</string>
    </property>
    <property name="toolTip">
-    <string>Trace, stop on INT</string>
+    <string>Trace until an INT</string>
    </property>
   </action>
   <action name="actTraceHere">
@@ -393,7 +393,7 @@
     <string>Trace and stop here</string>
    </property>
    <property name="toolTip">
-    <string>Trace, stop here</string>
+    <string>Trace until here</string>
    </property>
   </action>
   <action name="actViewText">
@@ -561,7 +561,7 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>Allow ROM wr</string>
+    <string>Allow ROM writes</string>
    </property>
   </action>
   <action name="actLabelsList">

@@ -1204,7 +1204,7 @@ xHeatWidget::xHeatWidget(QString i, QString t, QWidget* p):xDockWidget(i,t,p) {
 	// tab would still be there and empty, with nothing saying why
 	gone = new QWidget;
 	QVBoxLayout* glay = new QVBoxLayout(gone);
-	QLabel* lab = new QLabel("The heat map is in a window of its own.");
+	QLabel* lab = new QLabel("The heat map is in a separate window.");
 	lab->setAlignment(Qt::AlignCenter);
 	lab->setWordWrap(true);
 	QPushButton* btn = new QPushButton("Bring it back");

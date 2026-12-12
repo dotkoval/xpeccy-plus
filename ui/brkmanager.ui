@@ -194,7 +194,7 @@
      <item>
       <widget class="QLineEdit" name="leCond">
        <property name="toolTip">
-        <string>Fires only while this is not 0. Empty: always</string>
+        <string>Fires while this is not 0, or always if empty</string>
        </property>
       </widget>
      </item>
@@ -270,14 +270,14 @@
      <item>
       <widget class="QCheckBox" name="brkLog">
        <property name="toolTip">
-        <string>A line in the breakpoint log on every hit</string>
+        <string>Writes each hit to the breakpoint log</string>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QLineEdit" name="leLogExp">
        <property name="toolTip">
-        <string>What a logged hit writes, comma-separated. Empty: every register</string>
+        <string>Comma-separated values a hit logs. If empty, every register</string>
        </property>
        <property name="placeholderText">
         <string>every register, or: A, HL, M(SP)</string>
