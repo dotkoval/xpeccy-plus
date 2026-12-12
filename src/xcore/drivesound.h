@@ -117,20 +117,27 @@ private:
 };
 
 // The motor: start, its loop, end. A change cuts what plays at its next zero crossing
-// (the quietest sample near it) and the other piece follows on.
+// (the quietest sample near it) and the other piece follows on, entered where the motor's
+// speed is the same (the share of a start played, of an end left) at the level the cut one
+// had, rising to its own by its end in even dB.
 struct MotorLayer {
 	const Pack* pk = nullptr;
 	bool on = false;
 	enum {OFF, START, RUN, END} state = OFF;
 	Seg cur;
-	const Pcm* after = nullptr;
-	int afterState = OFF;
+	double gain = 1.0;		// cur's level against its recording's, and its factor a sample
+	double gainStep = 1.0;		// (doubles: a float's step drifts over a long recording)
+	const Pcm* after = nullptr;	// the piece to follow cur, entered at that sample, at that level
+	int afterFrom = 0;
+	float afterGain = 1.0f;
 	void clear();
 	float next();
 	bool idle() const {return (state == OFF) && !on;}
+	float speed(const Pcm* p, int at) const;	// 0 at rest .. 1 at full speed
 private:
-	int cut_from(const Pcm& s, int i) const;
+	int cut_from(const Pcm& s, int i, int reach = 0x7fffffff) const;	// -1: no crossing within reach
 	void splice(const Pcm* to, int st);
+	void play(const Pcm* p, int from = 0, float g = 1.0f);
 };
 
 // the disk and the door: a new one cuts what plays or waits from before it (a zero crossing)

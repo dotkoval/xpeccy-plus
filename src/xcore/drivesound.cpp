@@ -12,6 +12,7 @@
 namespace dsnd {
 
 static const int RING_CUT = 10;		// samples a ringing step fades out in when a mid cuts it
+static const double GAIN_FLOOR = 0.001;	// -60 dB: the quietest a motor's piece comes in at
 
 // --- reading a pack
 
@@ -471,22 +472,52 @@ void MotorLayer::clear() {
 	on = false;
 	state = OFF;
 	cur = Seg();
+	gain = 1.0;
+	gainStep = 1.0;
 	after = nullptr;
 }
 
-// engine3's cut: the first sign change from i, then the quietest sample within 50 of it
-int MotorLayer::cut_from(const Pcm& s, int i) const {
+// the RMS of s[a, b), clipped to it; 0 for nothing
+static float rms(const Pcm& s, int a, int b) {
+	a = std::max(0, a);
+	b = std::min((int)s.size(), b);
+	if (b <= a) return 0;
+	double sum = 0;
+	for (int i = a; i < b; i++) sum += (double)s[i] * s[i];
+	return (float)sqrt(sum / (b - a));
+}
+
+// how fast the motor turns at sample at of p: the share of a start played, of an end left;
+// a start of nothing is full speed, an end of nothing rest
+float MotorLayer::speed(const Pcm* p, int at) const {
+	if (p != &pk->motorStart && p != &pk->motorEnd) return 1.0f;
+	int n = (int)p->size();
+	float f = n ? std::max(0, std::min(at, n)) / (float)n : 1.0f;
+	return (p == &pk->motorStart) ? f : 1.0f - f;
+}
+
+// p from sample from, at level g, rising to 1 by its end, the same dB each sample
+void MotorLayer::play(const Pcm* p, int from, float g) {
+	cur = Seg::whole(p, from);
+	gain = std::max(GAIN_FLOOR, (double)g);
+	gainStep = (cur.end > cur.pos) ? pow(1.0 / gain, 1.0 / (cur.end - cur.pos)) : 1.0;
+}
+
+// engine3's cut: the first sign change from i, looked for within reach samples, then the
+// quietest sample within 50 of it
+int MotorLayer::cut_from(const Pcm& s, int i, int reach) const {
 	if (i >= (int)s.size()) return i;
 	if (abs(s[i]) <= 2) return i;
 	int j = -1;
-	for (int x = i; x + 1 < (int)s.size(); x++) {
+	int last = (int)std::min<long long>((long long)s.size() - 1, (long long)i + reach);
+	for (int x = i; x < last; x++) {
 		int a = s[x], b = s[x+1];
 		if (((a <= 0) && (b >= 0)) || ((a >= 0) && (b <= 0))) {
 			j = x - i + 1;
 			break;
 		}
 	}
-	if (j < 0) return (int)s.size() - 1;
+	if (j < 0) return -1;
 	int lo = std::max(0, j - 50), hi = std::min((int)s.size() - 1 - i, j + 50), best = lo;
 	for (int x = lo; x <= hi; x++)
 		if (abs(s[i + x]) < abs(s[i + best])) best = x;
@@ -495,14 +526,34 @@ int MotorLayer::cut_from(const Pcm& s, int i) const {
 
 void MotorLayer::splice(const Pcm* to, int st) {
 	if (!cur.live()) {
-		cur = Seg::whole(to);
+		play(to);
 		state = (decltype(state))st;
 		after = nullptr;
 		return;
 	}
-	cur.end = std::max(cur.pos, cut_from(*cur.p, cur.pos)) + 1;
+	int c = cut_from(*cur.p, cur.pos);
+	cur.end = ((c < 0) ? (int)cur.p->size() - 1 : std::max(cur.pos, c)) + 1;
+	// a start cut short, or an end: the other comes in at the same speed, at its crossing
+	int n = (int)to->size(), from = 0;
+	float g = 1.0f;
+	if (cur.p != &pk->motorLoop) {
+		float sp = speed(cur.p, cur.end);
+		from = std::min(n, (int)(((to == &pk->motorStart) ? sp : 1.0f - sp) * n));
+		// ...as loud as the piece cut, never louder than recorded: 10 ms either side; with no
+		// crossing within 10 ms (an offset) it comes in where it is, the level's rise covering it
+		int w = std::max(1, pk->rate / 100);
+		if (from > 0) {
+			int at = cut_from(*to, from, w);
+			if (at >= 0) from = at;
+		}
+		float was = rms(*cur.p, cur.end - w, cur.end) * (float)std::min(1.0, gain * pow(gainStep, (double)(cur.end - cur.pos)));
+		float own = rms(*to, from, from + w);
+		if (own <= 0) own = rms(*to, from, n);		// silence there: the rest of it
+		if (own > 0) g = std::min(1.0f, was / own);
+	}
 	after = to;
-	afterState = st;
+	afterFrom = from;
+	afterGain = g;
 	state = (decltype(state))st;
 }
 
@@ -512,21 +563,22 @@ float MotorLayer::next() {
 	} else if ((state == END) && on && !after) {
 		splice(&pk->motorStart, START);
 	} else if ((state == OFF) && on) {
-		cur = Seg::whole(&pk->motorStart);
+		play(&pk->motorStart);
 		state = START;
 	}
 	while (!cur.live()) {
 		if (after) {
-			cur = Seg::whole(after);
+			play(after, afterFrom, afterGain);
 			after = nullptr;
 			continue;
 		}
 		if ((state == START) || (state == RUN)) {
-			if (!on) {
-				state = OFF;
-				return 0;
+			if (!on) {			// a start over (or none) and the motor off: it runs down
+				play(&pk->motorEnd);
+				state = END;
+				continue;
 			}
-			cur = Seg::whole(&pk->motorLoop);
+			play(&pk->motorLoop);
 			state = RUN;
 			continue;
 		}
@@ -534,7 +586,12 @@ float MotorLayer::next() {
 		cur.p = nullptr;
 		return 0;
 	}
-	return (*cur.p)[cur.pos++];
+	float v = (*cur.p)[cur.pos++];
+	if (gain < 1.0) {
+		v *= (float)gain;
+		gain = std::min(1.0, gain * gainStep);
+	}
+	return v;
 }
 
 // --- the disk
